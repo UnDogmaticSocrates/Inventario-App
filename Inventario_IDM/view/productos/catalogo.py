@@ -1,7 +1,10 @@
-
 import customtkinter as ctk
 from tkinter import ttk, messagebox
-
+from view.tema import (
+    FONDO, PANEL, NEGRO, NEGRO_HOVER,
+    VINO, VINO_HOVER, TEXTO, TEXTO_SECUNDARIO,
+    configurar_tabla, boton_normal, boton_destructivo
+)
 
 class CatalogoProductosView(ctk.CTkFrame):
 
@@ -13,7 +16,7 @@ class CatalogoProductosView(ctk.CTkFrame):
         categorias_controller,
         navegacion_controller
     ):
-        super().__init__(master)
+        super().__init__(master, fg_color=FONDO)
 
         self.productos_controller = productos_controller
         self.unidades_controller = unidades_controller
@@ -28,6 +31,7 @@ class CatalogoProductosView(ctk.CTkFrame):
         self.cargar_productos()
 
     def crear_interfaz(self):
+        
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(2, weight=1)
 
@@ -49,7 +53,10 @@ class CatalogoProductosView(ctk.CTkFrame):
             encabezado,
             text="+ Agregar producto",
             width=160,
-            height=38,
+            height=42,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color="#FFFFFF",
             command=self.navegacion_controller.mostrar_agregar_producto
         ).grid(row=0, column=1, padx=(10, 0))
 
@@ -76,11 +83,15 @@ class CatalogoProductosView(ctk.CTkFrame):
             barra_busqueda,
             text="Actualizar",
             width=110,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color="#FFFFFF",
             command=self.cargar_productos
         ).grid(row=0, column=1)
 
         # Tabla
-        tabla_frame = ctk.CTkFrame(self)
+        configurar_tabla()
+        tabla_frame = ctk.CTkFrame(self, fg_color=PANEL,corner_radius=12)
         tabla_frame.grid(
             row=2, column=0, sticky="nsew",
             padx=30, pady=10
@@ -97,7 +108,8 @@ class CatalogoProductosView(ctk.CTkFrame):
             tabla_frame,
             columns=columnas,
             show="headings",
-            selectmode="browse"
+            selectmode="browse",
+            style="Cafe.Treeview"
         )
 
         encabezados = {
@@ -141,7 +153,7 @@ class CatalogoProductosView(ctk.CTkFrame):
         scroll.grid(row=0, column=1, sticky="ns")
 
                 # Panel de detalles del producto seleccionado
-        self.detalles_frame = ctk.CTkFrame(self)
+        self.detalles_frame = ctk.CTkFrame(self, fg_color=PANEL,corner_radius=12)
         self.detalles_frame.grid(
             row=3, column=0, sticky="ew",
             padx=30, pady=(5, 10)
@@ -174,7 +186,7 @@ class CatalogoProductosView(ctk.CTkFrame):
         # Acciones
         acciones = ctk.CTkFrame(self, fg_color="transparent")
         acciones.grid(
-            row=3, column=0, sticky="ew",
+            row=4, column=0, sticky="ew",
             padx=30, pady=(5, 5)
         )
 
@@ -187,8 +199,9 @@ class CatalogoProductosView(ctk.CTkFrame):
         ctk.CTkButton(
             acciones,
             text="Desactivar producto",
-            fg_color="#A83232",
-            hover_color="#812525",
+            fg_color=VINO,
+            hover_color=VINO_HOVER,
+            text_color="#FFFFFF",
             command=self.desactivar_producto
         ).pack(side="left")
         
@@ -201,7 +214,7 @@ class CatalogoProductosView(ctk.CTkFrame):
         # Pie
         pie = ctk.CTkFrame(self, fg_color="transparent")
         pie.grid(
-            row=4, column=0, sticky="ew",
+            row=5, column=0, sticky="ew",
             padx=30, pady=(5, 20)
         )
         pie.grid_columnconfigure(0, weight=1)
@@ -392,7 +405,8 @@ class CatalogoProductosView(ctk.CTkFrame):
             ventana,
             columns=columnas,
             show="headings",
-            selectmode="browse"
+            selectmode="browse",
+            style="Cafe.Treeview"
         )
 
         encabezados = {

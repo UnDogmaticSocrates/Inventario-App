@@ -6,159 +6,192 @@ from tkinter import messagebox
 class MenuView(ctk.CTkFrame):
 
     def __init__(self, master, controller):
-        super().__init__(master)
+        super().__init__(master, fg_color="#F3F0EB")
 
         self.controller = controller
+        self.botones_menu = {}
 
         self.crear_interfaz()
 
     def crear_interfaz(self):
-        self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(1, weight=1)
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
 
-        # ---------- ENCABEZADO ----------
-        encabezado = ctk.CTkFrame(
+        # ---------- BARRA LATERAL ----------
+        self.sidebar = ctk.CTkFrame(
             self,
+            width=235,
             corner_radius=0,
-            fg_color="transparent"
+            fg_color="#242321"
         )
-        encabezado.grid(
-            row=0, column=0,
-            sticky="ew",
-            padx=35, pady=(25, 10)
-        )
-        encabezado.grid_columnconfigure(0, weight=1)
+        self.sidebar.grid(row=0, column=0, sticky="nsw")
+        self.sidebar.grid_propagate(False)
 
+        # Identidad
         identidad = ctk.CTkFrame(
-            encabezado,
+            self.sidebar,
             fg_color="transparent"
         )
-        identidad.grid(row=0, column=0, sticky="w")
+        identidad.pack(fill="x", padx=20, pady=(28, 30))
 
         ctk.CTkLabel(
             identidad,
-            text="Cafetería Astral",
-            font=("Arial", 28, "bold")
+            text="☕",
+            font=("Arial", 30)
         ).pack(anchor="w")
 
         ctk.CTkLabel(
             identidad,
-            text="Sistema de inventario",
-            font=("Arial", 14),
-            text_color="gray"
-        ).pack(anchor="w", pady=(3, 0))
-
-        usuario = ctk.CTkFrame(
-            encabezado,
-            fg_color="transparent"
-        )
-        usuario.grid(row=0, column=1, sticky="e", padx=(20, 0))
+            text="CAFETERÍA ASTRAL",
+            font=("Arial", 17, "bold"),
+            text_color="#FFFFFF"
+        ).pack(anchor="w", pady=(8, 0))
 
         ctk.CTkLabel(
-            usuario,
-            text="Sesión iniciada",
+            identidad,
+            text="Sistema de gestión",
             font=("Arial", 12),
-            text_color="gray"
-        ).pack(anchor="e")
+            text_color="#A9A49D"
+        ).pack(anchor="w")
 
-        ctk.CTkLabel(
-            usuario,
-            text="Carlos",
-            font=("Arial", 17, "bold")
-        ).pack(anchor="e", pady=(3, 0))
+        # Navegación
+        self.crear_seccion("GENERAL")
 
-        # ---------- ÁREA CENTRAL ----------
-        contenido = ctk.CTkFrame(
-            self,
+        self.crear_boton("⌂", "Inicio", "mostrar_menu")
+        self.crear_boton("▣", "Punto de venta", None)
+        self.crear_boton("▤", "Ventas", None)
+
+        self.crear_seccion("INVENTARIO")
+
+        self.crear_boton("▦", "Productos", "mostrar_productos")
+        self.crear_boton("♨", "Recetas", None)
+        self.crear_boton("⇄", "Movimientos", "mostrar_movimientos")
+        self.crear_boton("⚠", "Productos críticos", "mostrar_productos_criticos")
+        self.crear_boton("▧", "Categorías", "mostrar_categorias")
+        self.crear_boton("⚖", "Unidades", "mostrar_unidades")
+
+        self.crear_seccion("ADMINISTRACIÓN")
+
+        self.crear_boton("▥", "Reportes", None)
+        self.crear_boton("⚙", "Configuración", None)
+
+        # Pie de barra lateral
+        pie_sidebar = ctk.CTkFrame(
+            self.sidebar,
             fg_color="transparent"
         )
-        contenido.grid(
-            row=1, column=0,
-            sticky="nsew",
-            padx=35, pady=10
-        )
-        
-        contenido.anchor("center")
-
-        for columna in range(4):
-            contenido.grid_columnconfigure(
-                columna, weight=0
-            )
-
-        for fila in range(3):
-            contenido.grid_rowconfigure(
-                fila, weight=0
-            )
+        pie_sidebar.pack(side="bottom", fill="x", padx=15, pady=20)
 
         ctk.CTkLabel(
-            contenido,
-            text="¿Qué necesitas hacer?",
-            font=("Arial", 24, "bold")
-        ).grid(
-            row=0, column=0,
-            columnspan=4,
-            pady=(0, 25)
-        )
-
-        opciones = [
-            ("📦", "Productos", "mostrar_productos"),
-            ("🚚", "Proveedores", None),
-            ("📥", "Movimientos", "mostrar_movimientos"),
-            ("📅", "Caducidad", None),
-            ("🗂", "Categorías", "mostrar_categorias"),
-            ("⚖", "Unidades", "mostrar_unidades"),
-            ("📊", "Reportes", None),
-            ("⚠️", "Productos críticos", "mostrar_productos_criticos"),
-
-        ]
-
-        for indice, (icono, nombre, accion) in enumerate(opciones):
-            fila = 1 + indice // 4
-            columna = indice % 4
-
-            boton = ctk.CTkButton(
-                contenido,
-                text=f"{icono}\n\n{nombre}",
-                width=105,
-                height=120,
-                corner_radius=14,
-                font=("Arial", 16, "bold"),
-                command=lambda n=nombre, a=accion:
-                    self.abrir_modulo(n, a)
-            )
-
-            boton.grid(
-                row=fila,
-                column=columna,
-                padx=12,
-                pady=10
-            )
-
-        # ---------- PIE ----------
-        pie = ctk.CTkFrame(
-            self,
-            fg_color="transparent"
-        )
-        pie.grid(
-            row=2, column=0,
-            sticky="ew",
-            padx=35, pady=(5, 20)
-        )
-        pie.grid_columnconfigure(0, weight=1)
-
-        ctk.CTkLabel(
-            pie,
-            text="Inventario · Gestión diaria",
-            font=("Arial", 12),
-            text_color="gray"
-        ).grid(row=0, column=0, sticky="w")
+            pie_sidebar,
+            text="Inventario IDM",
+            font=("Arial", 11),
+            text_color="#A9A49D"
+        ).pack(anchor="w", pady=(0, 10))
 
         ctk.CTkButton(
-            pie,
-            text="Salir",
-            width=100,
+            pie_sidebar,
+            text="Cerrar aplicación",
+            height=36,
+            fg_color="#383633",
+            hover_color="#514D48",
+            text_color="#FFFFFF",
             command=self.controller.salir
-        ).grid(row=0, column=1, sticky="e")
+        ).pack(fill="x")
+
+        # ---------- ÁREA PRINCIPAL ----------
+        self.area_principal = ctk.CTkFrame(
+            self,
+            fg_color="#F3F0EB",
+            corner_radius=0
+        )
+        self.area_principal.grid(
+            row=0,
+            column=1,
+            sticky="nsew"
+        )
+        self.area_principal.grid_columnconfigure(0, weight=1)
+        self.area_principal.grid_rowconfigure(1, weight=1)
+
+        # Encabezado
+        encabezado = ctk.CTkFrame(
+            self.area_principal,
+            height=75,
+            fg_color="#FFFFFF",
+            corner_radius=0
+        )
+        encabezado.grid(
+            row=0,
+            column=0,
+            sticky="ew"
+        )
+        encabezado.grid_columnconfigure(0, weight=1)
+        encabezado.grid_propagate(False)
+
+        self.titulo = ctk.CTkLabel(
+            encabezado,
+            text="Inicio",
+            font=("Arial", 22, "bold"),
+            text_color="#292724"
+        )
+        self.titulo.grid(
+            row=0,
+            column=0,
+            sticky="w",
+            padx=30
+        )
+
+        ctk.CTkLabel(
+            encabezado,
+            text="Cafetería Astral",
+            font=("Arial", 13),
+            text_color="#77716A"
+        ).grid(
+            row=0,
+            column=1,
+            padx=30
+        )
+
+        # Contenedor de vistas
+        self.contenedor_vistas = ctk.CTkFrame(
+            self.area_principal,
+            fg_color="transparent"
+        )
+        self.contenedor_vistas.grid(
+            row=1,
+            column=0,
+            sticky="nsew",
+            padx=30,
+            pady=25
+        )
+        self.contenedor_vistas.grid_columnconfigure(0, weight=1)
+        self.contenedor_vistas.grid_rowconfigure(0, weight=1)
+
+    def crear_seccion(self, texto):
+        ctk.CTkLabel(
+            self.sidebar,
+            text=texto,
+            font=("Arial", 10, "bold"),
+            text_color="#8F8981"
+        ).pack(anchor="w", padx=22, pady=(12, 7))
+
+    def crear_boton(self, icono, nombre, accion):
+        boton = ctk.CTkButton(
+            self.sidebar,
+            text=f"{icono}    {nombre}",
+            height=40,
+            corner_radius=8,
+            anchor="w",
+            font=("Arial", 13),
+            fg_color="transparent",
+            hover_color="#383633",
+            text_color="#E8E4DE",
+            command=lambda n=nombre, a=accion:
+                self.abrir_modulo(n, a)
+        )
+
+        boton.pack(fill="x", padx=12, pady=2)
+        self.botones_menu[nombre] = boton
 
     def abrir_modulo(self, nombre, accion):
         if accion is None:
@@ -177,3 +210,21 @@ class MenuView(ctk.CTkFrame):
                 "Función no disponible",
                 f"No se encontró la función para abrir «{nombre}»."
             )
+
+    def actualizar_titulo(self, titulo):
+        self.titulo.configure(text=titulo)
+
+    def seleccionar_menu(self, nombre):
+        for nombre_boton, boton in self.botones_menu.items():
+            if nombre_boton == nombre:
+                boton.configure(
+                    fg_color="#A66D43",
+                    hover_color="#B77D52",
+                    text_color="#FFFFFF"
+                )
+            else:
+                boton.configure(
+                    fg_color="transparent",
+                    hover_color="#383633",
+                    text_color="#E8E4DE"
+                )
