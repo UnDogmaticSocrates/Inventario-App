@@ -2,86 +2,340 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
+from view.tema import (
+    FONDO, PANEL, PANEL_SECUNDARIO,
+    NEGRO, NEGRO_HOVER,
+    TEXTO, TEXTO_SECUNDARIO,
+    BLANCO, BORDE
+)
+
 
 class MovimientosView(ctk.CTkFrame):
 
     def __init__(self, master, productos_controller, navegacion_controller):
-        super().__init__(master)
+        super().__init__(master, fg_color=FONDO)
 
         self.productos_controller = productos_controller
         self.navegacion_controller = navegacion_controller
         self.productos = []
 
-        ctk.CTkLabel(
-            self,
-            text="Movimientos de inventario",
-            font=("Arial", 24, "bold")
-        ).pack(pady=(20, 15))
+        self.crear_interfaz()
+        self.cargar_productos()
 
-        ctk.CTkLabel(self, text="Producto").pack(pady=(5, 2))
+    def crear_interfaz(self):
+
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(1, weight=1)
+
+        # Encabezado
+        encabezado = ctk.CTkFrame(
+            self,
+            fg_color="transparent"
+        )
+        encabezado.grid(
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=30,
+            pady=(25, 15)
+        )
+
+        ctk.CTkLabel(
+            encabezado,
+            text="Movimientos de inventario",
+            font=("Arial", 26, "bold"),
+            text_color=TEXTO
+        ).pack(anchor="w")
+
+        ctk.CTkLabel(
+            encabezado,
+            text="Registra entradas, salidas y ajustes de existencias.",
+            font=("Arial", 13),
+            text_color=TEXTO_SECUNDARIO
+        ).pack(anchor="w", pady=(4, 0))
+
+        # Contenedor principal
+        contenido = ctk.CTkFrame(
+            self,
+            fg_color="transparent"
+        )
+        contenido.grid(
+            row=1,
+            column=0,
+            sticky="nsew",
+            padx=30,
+            pady=10
+        )
+
+        contenido.grid_columnconfigure(0, weight=1)
+        contenido.grid_columnconfigure(1, weight=1)
+        contenido.grid_rowconfigure(0, weight=1)
+
+        # Panel izquierdo: producto
+        panel_producto = ctk.CTkFrame(
+            contenido,
+            fg_color=PANEL,
+            corner_radius=12
+        )
+        panel_producto.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+            padx=(0, 10),
+            pady=0
+        )
+
+        panel_producto.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(
+            panel_producto,
+            text="Producto",
+            font=("Arial", 18, "bold"),
+            text_color=TEXTO
+        ).grid(
+            row=0,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=(20, 15)
+        )
+
+        ctk.CTkLabel(
+            panel_producto,
+            text="Selecciona el producto",
+            font=("Arial", 13),
+            text_color=TEXTO_SECUNDARIO
+        ).grid(
+            row=1,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=(0, 5)
+        )
 
         self.producto_combo = ctk.CTkComboBox(
-            self,
+            panel_producto,
             values=["Cargando productos"],
-            command=self.actualizar_stock
+            command=self.actualizar_stock,
+            fg_color=BLANCO,
+            text_color=TEXTO,
+            border_color=BORDE,
+            button_color=NEGRO,
+            button_hover_color=NEGRO_HOVER,
+            dropdown_fg_color=BLANCO,
+            dropdown_text_color=TEXTO,
+            dropdown_hover_color=PANEL_SECUNDARIO
         )
-        self.producto_combo.pack(pady=5)
+        self.producto_combo.grid(
+            row=2,
+            column=0,
+            sticky="ew",
+            padx=20,
+            pady=(0, 20)
+        )
+
+        # Existencia actual
+        stock_frame = ctk.CTkFrame(
+            panel_producto,
+            fg_color=PANEL_SECUNDARIO,
+            corner_radius=10
+        )
+        stock_frame.grid(
+            row=3,
+            column=0,
+            sticky="ew",
+            padx=20,
+            pady=(5, 20)
+        )
+
+        ctk.CTkLabel(
+            stock_frame,
+            text="Existencia actual",
+            font=("Arial", 13),
+            text_color=TEXTO_SECUNDARIO
+        ).pack(
+            anchor="w",
+            padx=15,
+            pady=(12, 2)
+        )
 
         self.stock_label = ctk.CTkLabel(
-            self,
-            text="Existencia actual: --"
+            stock_frame,
+            text="--",
+            font=("Arial", 25, "bold"),
+            text_color=NEGRO
         )
-        self.stock_label.pack(pady=8)
+        self.stock_label.pack(
+            anchor="w",
+            padx=15,
+            pady=(0, 12)
+        )
 
-        ctk.CTkLabel(self, text="Tipo de movimiento").pack(pady=(10, 2))
+        # Panel derecho: movimiento
+        panel_movimiento = ctk.CTkFrame(
+            contenido,
+            fg_color=PANEL,
+            corner_radius=12
+        )
+        panel_movimiento.grid(
+            row=0,
+            column=1,
+            sticky="nsew",
+            padx=(10, 0),
+            pady=0
+        )
+
+        panel_movimiento.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(
+            panel_movimiento,
+            text="Registrar movimiento",
+            font=("Arial", 18, "bold"),
+            text_color=TEXTO
+        ).grid(
+            row=0,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=(20, 15)
+        )
+
+        ctk.CTkLabel(
+            panel_movimiento,
+            text="Tipo de movimiento",
+            font=("Arial", 13),
+            text_color=TEXTO_SECUNDARIO
+        ).grid(
+            row=1,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=(0, 5)
+        )
 
         self.tipo_combo = ctk.CTkComboBox(
-            self,
-            values=["entrada", "salida", "ajuste"]
+            panel_movimiento,
+            values=["entrada", "salida", "ajuste"],
+            fg_color=BLANCO,
+            text_color=TEXTO,
+            border_color=BORDE,
+            button_color=NEGRO,
+            button_hover_color=NEGRO_HOVER,
+            dropdown_fg_color=BLANCO,
+            dropdown_text_color=TEXTO,
+            dropdown_hover_color=PANEL_SECUNDARIO,
+            command=self.actualizar_etiqueta_cantidad
         )
         self.tipo_combo.set("entrada")
-        self.tipo_combo.pack(pady=5)
-        self.tipo_combo.configure(command=self.actualizar_etiqueta_cantidad)
+        self.tipo_combo.grid(
+            row=2,
+            column=0,
+            sticky="ew",
+            padx=20,
+            pady=(0, 15)
+        )
 
         self.cantidad_label = ctk.CTkLabel(
-            self,
-            text="Cantidad"
+            panel_movimiento,
+            text="Cantidad",
+            font=("Arial", 13),
+            text_color=TEXTO_SECUNDARIO
         )
-        self.cantidad_label.pack(pady=(10, 2))
+        self.cantidad_label.grid(
+            row=3,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=(0, 5)
+        )
 
         self.cantidad_entry = ctk.CTkEntry(
-            self,
-            placeholder_text="Ej. 5 o 2.5"
+            panel_movimiento,
+            placeholder_text="Ej. 5 o 2.5",
+            fg_color=BLANCO,
+            text_color=TEXTO,
+            border_color=BORDE,
+            placeholder_text_color=TEXTO_SECUNDARIO
         )
-        self.cantidad_entry.pack(pady=5)
+        self.cantidad_entry.grid(
+            row=4,
+            column=0,
+            sticky="ew",
+            padx=20,
+            pady=(0, 15)
+        )
 
-        ctk.CTkLabel(self, text="Motivo").pack(pady=(10, 2))
+        ctk.CTkLabel(
+            panel_movimiento,
+            text="Motivo",
+            font=("Arial", 13),
+            text_color=TEXTO_SECUNDARIO
+        ).grid(
+            row=5,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=(0, 5)
+        )
 
         self.motivo_entry = ctk.CTkEntry(
-            self,
-            placeholder_text="Ej. Compra, consumo o conteo físico"
+            panel_movimiento,
+            placeholder_text="Ej. Compra, consumo o conteo físico",
+            fg_color=BLANCO,
+            text_color=TEXTO,
+            border_color=BORDE,
+            placeholder_text_color=TEXTO_SECUNDARIO
         )
-        self.motivo_entry.pack(pady=5)
+        self.motivo_entry.grid(
+            row=6,
+            column=0,
+            sticky="ew",
+            padx=20,
+            pady=(0, 20)
+        )
+
+        # Acciones
+        acciones = ctk.CTkFrame(
+            self,
+            fg_color="transparent"
+        )
+        acciones.grid(
+            row=2,
+            column=0,
+            sticky="ew",
+            padx=30,
+            pady=(5, 20)
+        )
 
         ctk.CTkButton(
-            self,
+            acciones,
             text="Registrar movimiento",
+            height=40,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
             command=self.guardar_movimiento
-        ).pack(pady=20)
+        ).pack(side="left", padx=(0, 10))
 
         ctk.CTkButton(
-            self,
+            acciones,
             text="Ver historial",
+            height=40,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
             command=self.ver_historial
-        ).pack(pady=5)
+        ).pack(side="left")
 
         ctk.CTkButton(
-            self,
+            acciones,
             text="Volver al menú",
+            height=40,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
             command=self.navegacion_controller.mostrar_menu
-        ).pack(pady=10)
-
-        self.cargar_productos()
+        ).pack(side="right")
 
     def cargar_productos(self):
         self.productos = self.productos_controller.obtener_productos()
@@ -112,7 +366,7 @@ class MovimientosView(ctk.CTkFrame):
         id_producto = self.obtener_id_producto()
 
         if id_producto is None:
-            self.stock_label.configure(text="Existencia actual: --")
+            self.stock_label.configure(text="--")
             return
 
         producto = self.productos_controller.obtener_producto_por_id(
@@ -121,7 +375,7 @@ class MovimientosView(ctk.CTkFrame):
 
         if producto:
             self.stock_label.configure(
-                text=f"Existencia actual: {producto[4]:g}"
+                text=f"{producto[4]:g}"
             )
 
     def actualizar_etiqueta_cantidad(self, tipo):
@@ -187,7 +441,6 @@ class MovimientosView(ctk.CTkFrame):
         self.motivo_entry.delete(0, "end")
         self.actualizar_stock()
 
-   
     def ver_historial(self):
         id_producto = self.obtener_id_producto()
 
@@ -206,38 +459,68 @@ class MovimientosView(ctk.CTkFrame):
         ventana = ctk.CTkToplevel(self)
         ventana.title("Historial de movimientos")
         ventana.geometry("1050x500")
+        ventana.configure(fg_color=FONDO)
         ventana.grid_columnconfigure(0, weight=1)
         ventana.grid_rowconfigure(1, weight=1)
 
-        producto_seleccionado = self.producto_combo.get().split("|", 1)[1].strip()
+        producto_seleccionado = (
+            self.producto_combo.get().split("|", 1)[1].strip()
+        )
 
         ctk.CTkLabel(
             ventana,
             text=f"Historial de movimientos: {producto_seleccionado}",
-            font=("Arial", 20, "bold")
-        ).grid(row=0, column=0, padx=20, pady=15, sticky="w")
+            font=("Arial", 20, "bold"),
+            text_color=TEXTO
+        ).grid(
+            row=0,
+            column=0,
+            padx=20,
+            pady=15,
+            sticky="w"
+        )
 
-        tabla = ctk.CTkScrollableFrame(ventana)
-        tabla.grid(row=1, column=0, padx=15, pady=10, sticky="nsew")
+        tabla = ctk.CTkScrollableFrame(
+            ventana,
+            fg_color=PANEL,
+            corner_radius=12
+        )
+        tabla.grid(
+            row=1,
+            column=0,
+            padx=15,
+            pady=10,
+            sticky="nsew"
+        )
 
         encabezados = [
-            "ID", "Tipo", "Cantidad", "Existencia final", "Motivo", "Fecha"
+            "ID", "Tipo", "Cantidad",
+            "Existencia final", "Motivo", "Fecha"
         ]
 
         anchos = [45, 150, 100, 130, 250, 220]
 
-        for columna, (encabezado, ancho) in enumerate(zip(encabezados, anchos)):
-            tabla.grid_columnconfigure(columna, minsize=ancho, weight=1)
+        for columna, (encabezado, ancho) in enumerate(
+            zip(encabezados, anchos)
+        ):
+            tabla.grid_columnconfigure(
+                columna,
+                minsize=ancho,
+                weight=1
+            )
 
             ctk.CTkLabel(
                 tabla,
                 text=encabezado,
                 font=("Arial", 12, "bold"),
+                text_color=BLANCO,
+                fg_color=NEGRO,
+                corner_radius=5,
                 anchor="w"
             ).grid(
                 row=0,
                 column=columna,
-                padx=8,
+                padx=5,
                 pady=8,
                 sticky="ew"
             )
@@ -245,8 +528,15 @@ class MovimientosView(ctk.CTkFrame):
         if not historial:
             ctk.CTkLabel(
                 tabla,
-                text="Este producto no tiene movimientos registrados."
-            ).grid(row=1, column=0, columnspan=6, padx=10, pady=20)
+                text="Este producto no tiene movimientos registrados.",
+                text_color=TEXTO_SECUNDARIO
+            ).grid(
+                row=1,
+                column=0,
+                columnspan=6,
+                padx=10,
+                pady=20
+            )
             return
 
         for fila, movimiento in enumerate(historial, start=1):
@@ -265,12 +555,12 @@ class MovimientosView(ctk.CTkFrame):
                 ctk.CTkLabel(
                     tabla,
                     text=str(valor),
+                    text_color=TEXTO,
                     anchor="w"
                 ).grid(
                     row=fila,
                     column=columna,
                     padx=8,
-                    pady=5,
+                    pady=7,
                     sticky="ew"
                 )
-

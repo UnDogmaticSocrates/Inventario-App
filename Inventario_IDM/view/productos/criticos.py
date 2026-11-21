@@ -2,6 +2,19 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
+from view.tema import (
+    FONDO,
+    PANEL,
+    PANEL_SECUNDARIO,
+    NEGRO,
+    NEGRO_HOVER,
+    VINO,
+    VINO_HOVER,
+    TEXTO,
+    TEXTO_SECUNDARIO,
+    BLANCO
+)
+
 
 class ProductosCriticosView(ctk.CTkFrame):
 
@@ -12,7 +25,7 @@ class ProductosCriticosView(ctk.CTkFrame):
         productos_controller,
         navegacion_controller
     ):
-        super().__init__(master)
+        super().__init__(master, fg_color=FONDO)
 
         self.controller = controller
         self.productos_controller = productos_controller
@@ -43,13 +56,17 @@ class ProductosCriticosView(ctk.CTkFrame):
         ctk.CTkLabel(
             encabezado,
             text="Productos críticos",
-            font=("Arial", 26, "bold")
+            font=("Arial", 26, "bold"),
+            text_color=TEXTO
         ).grid(row=0, column=0, sticky="w")
 
         ctk.CTkButton(
             encabezado,
             text="Volver al menú",
             width=130,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
             command=self.navegacion_controller.mostrar_menu
         ).grid(row=0, column=1, sticky="e")
 
@@ -59,7 +76,7 @@ class ProductosCriticosView(ctk.CTkFrame):
                 "Administra materiales esenciales, difíciles de conseguir "
                 "y sus alertas de inventario."
             ),
-            text_color="gray",
+            text_color=TEXTO_SECUNDARIO,
             wraplength=850,
             justify="left"
         ).grid(
@@ -78,7 +95,7 @@ class ProductosCriticosView(ctk.CTkFrame):
         principal.grid_rowconfigure(0, weight=1)
 
         # Formulario
-        formulario = ctk.CTkFrame(principal)
+        formulario = ctk.CTkFrame(principal, fg_color=PANEL, corner_radius=10)
         formulario.grid(
             row=0, column=0, sticky="nsew",
             padx=(0, 10), pady=0
@@ -87,18 +104,28 @@ class ProductosCriticosView(ctk.CTkFrame):
         ctk.CTkLabel(
             formulario,
             text="Configurar producto",
-            font=("Arial", 18, "bold")
+            font=("Arial", 18, "bold"),
+            text_color=TEXTO
         ).pack(anchor="w", padx=15, pady=(15, 12))
 
         ctk.CTkLabel(
             formulario,
-            text="Producto existente"
+            text="Producto existente",
+            text_color=TEXTO
         ).pack(anchor="w", padx=15)
 
         self.selector_producto = ctk.CTkComboBox(
             formulario,
             values=["Cargando productos..."],
-            command=self.seleccionar_producto
+            command=self.seleccionar_producto,
+            fg_color=BLANCO,
+            border_color="#D5C8B8",
+            button_color=NEGRO,
+            button_hover_color=NEGRO_HOVER,
+            text_color=TEXTO,
+            dropdown_fg_color=PANEL,
+            dropdown_hover_color=PANEL_SECUNDARIO,
+            dropdown_text_color=TEXTO
         )
         self.selector_producto.pack(
             fill="x", padx=15, pady=(5, 12)
@@ -106,7 +133,8 @@ class ProductosCriticosView(ctk.CTkFrame):
 
         ctk.CTkLabel(
             formulario,
-            text="Motivo"
+            text="Motivo",
+            text_color=TEXTO
         ).pack(anchor="w", padx=15)
 
         self.selector_motivo = ctk.CTkOptionMenu(
@@ -115,7 +143,14 @@ class ProductosCriticosView(ctk.CTkFrame):
                 "esencial",
                 "dificil_conseguir",
                 "ambos"
-            ]
+            ],
+            fg_color=NEGRO,
+            button_color=NEGRO,
+            button_hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
+            dropdown_fg_color=PANEL,
+            dropdown_hover_color=PANEL_SECUNDARIO,
+            dropdown_text_color=TEXTO
         )
         self.selector_motivo.pack(
             fill="x", padx=15, pady=(5, 12)
@@ -123,7 +158,8 @@ class ProductosCriticosView(ctk.CTkFrame):
 
         ctk.CTkLabel(
             formulario,
-            text="Periodicidad del reporte"
+            text="Periodicidad del reporte",
+            text_color=TEXTO
         ).pack(anchor="w", padx=15)
 
         self.selector_frecuencia = ctk.CTkOptionMenu(
@@ -132,7 +168,14 @@ class ProductosCriticosView(ctk.CTkFrame):
                 "cada_3_dias",
                 "semanal",
                 "desactivado"
-            ]
+            ],
+            fg_color=NEGRO,
+            button_color=NEGRO,
+            button_hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
+            dropdown_fg_color=PANEL,
+            dropdown_hover_color=PANEL_SECUNDARIO,
+            dropdown_text_color=TEXTO
         )
         self.selector_frecuencia.pack(
             fill="x", padx=15, pady=(5, 12)
@@ -140,7 +183,12 @@ class ProductosCriticosView(ctk.CTkFrame):
 
         self.checkbox_alertas = ctk.CTkCheckBox(
             formulario,
-            text="Activar alertas de stock bajo"
+            text="Activar alertas de stock bajo",
+            text_color=TEXTO,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            border_color=NEGRO,
+            checkmark_color=BLANCO
         )
         self.checkbox_alertas.pack(
             anchor="w", padx=15, pady=(5, 15)
@@ -150,6 +198,9 @@ class ProductosCriticosView(ctk.CTkFrame):
         self.boton_guardar = ctk.CTkButton(
             formulario,
             text="Registrar como crítico",
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
             command=self.guardar_producto_critico
         )
         self.boton_guardar.pack(
@@ -159,13 +210,14 @@ class ProductosCriticosView(ctk.CTkFrame):
         ctk.CTkButton(
             formulario,
             text="Limpiar formulario",
-            fg_color="gray",
-            hover_color="dim gray",
+            fg_color=PANEL_SECUNDARIO,
+            hover_color="#C9B397",
+            text_color=TEXTO,
             command=self.limpiar_formulario
         ).pack(fill="x", padx=15, pady=(0, 15))
 
         # Tabla y controles
-        panel_lista = ctk.CTkFrame(principal)
+        panel_lista = ctk.CTkFrame(principal, fg_color=PANEL, corner_radius=10)
         panel_lista.grid(
             row=0, column=1, sticky="nsew",
             padx=(10, 0), pady=0
@@ -186,13 +238,17 @@ class ProductosCriticosView(ctk.CTkFrame):
         ctk.CTkLabel(
             barra,
             text="Productos registrados",
-            font=("Arial", 18, "bold")
+            font=("Arial", 18, "bold"),
+            text_color=TEXTO
         ).grid(row=0, column=0, sticky="w")
 
         ctk.CTkButton(
             barra,
             text="Revisar stock",
             width=115,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
             command=self.revisar_stock
         ).grid(row=0, column=1, padx=(5, 0))
 
@@ -200,10 +256,13 @@ class ProductosCriticosView(ctk.CTkFrame):
             barra,
             text="Actualizar",
             width=90,
+            fg_color=NEGRO,
+            hover_color=NEGRO_HOVER,
+            text_color=BLANCO,
             command=self.actualizar_pantalla
         ).grid(row=0, column=2, padx=(5, 0))
 
-        self.lista = ctk.CTkScrollableFrame(panel_lista)
+        self.lista = ctk.CTkScrollableFrame(panel_lista, fg_color=FONDO)
         self.lista.grid(
             row=1, column=0, sticky="nsew",
             padx=12, pady=(0, 12)
@@ -211,7 +270,7 @@ class ProductosCriticosView(ctk.CTkFrame):
         self.lista.grid_columnconfigure(0, weight=1)
 
         # Alertas pendientes
-        panel_alertas = ctk.CTkFrame(self)
+        panel_alertas = ctk.CTkFrame(self, fg_color=PANEL, corner_radius=10)
         panel_alertas.grid(
             row=3, column=0, sticky="ew",
             padx=25, pady=(0, 20)
@@ -221,7 +280,8 @@ class ProductosCriticosView(ctk.CTkFrame):
         ctk.CTkLabel(
             panel_alertas,
             text="Alertas pendientes",
-            font=("Arial", 17, "bold")
+            font=("Arial", 17, "bold"),
+            text_color=TEXTO
         ).grid(
             row=0, column=0, sticky="w",
             padx=15, pady=(12, 5)
@@ -229,7 +289,8 @@ class ProductosCriticosView(ctk.CTkFrame):
 
         self.lista_alertas = ctk.CTkScrollableFrame(
             panel_alertas,
-            height=100
+            height=100,
+            fg_color=FONDO
         )
         self.lista_alertas.grid(
             row=1, column=0, sticky="ew",
@@ -380,7 +441,7 @@ class ProductosCriticosView(ctk.CTkFrame):
             ctk.CTkLabel(
                 self.lista,
                 text="Todavía no hay productos críticos registrados.",
-                text_color="gray"
+                text_color=TEXTO_SECUNDARIO
             ).grid(row=0, column=0, padx=10, pady=15, sticky="w")
             return
 
@@ -402,7 +463,7 @@ class ProductosCriticosView(ctk.CTkFrame):
                 fecha
             ) = producto
 
-            tarjeta = ctk.CTkFrame(self.lista)
+            tarjeta = ctk.CTkFrame(self.lista, fg_color=PANEL, corner_radius=8)
             tarjeta.grid(
                 row=fila, column=0, sticky="ew",
                 padx=3, pady=5
@@ -415,6 +476,7 @@ class ProductosCriticosView(ctk.CTkFrame):
                 tarjeta,
                 text=f"{codigo} · {nombre}",
                 font=("Arial", 15, "bold"),
+                text_color=TEXTO,
                 anchor="w"
             ).grid(
                 row=0, column=0, sticky="ew",
@@ -431,7 +493,7 @@ class ProductosCriticosView(ctk.CTkFrame):
                 ),
                 anchor="w",
                 justify="left",
-                text_color="gray"
+                text_color=TEXTO_SECUNDARIO
             ).grid(
                 row=1, column=0, sticky="ew",
                 padx=10, pady=(0, 8)
@@ -450,6 +512,9 @@ class ProductosCriticosView(ctk.CTkFrame):
                 acciones,
                 text="Editar",
                 width=75,
+                fg_color=NEGRO,
+                hover_color=NEGRO_HOVER,
+                text_color=BLANCO,
                 command=lambda pid=producto_id: self.editar_producto(pid)
             ).pack(pady=(0, 5))
 
@@ -457,8 +522,9 @@ class ProductosCriticosView(ctk.CTkFrame):
                 acciones,
                 text="Desactivar",
                 width=75,
-                fg_color="gray",
-                hover_color="dim gray",
+                fg_color=VINO,
+                hover_color=VINO_HOVER,
+                text_color=BLANCO,
                 command=lambda pid=producto_id: self.desactivar_producto(pid)
             ).pack()
 
@@ -545,7 +611,7 @@ class ProductosCriticosView(ctk.CTkFrame):
             ctk.CTkLabel(
                 self.lista_alertas,
                 text="No hay alertas pendientes.",
-                text_color="gray"
+                text_color=TEXTO_SECUNDARIO
             ).grid(row=0, column=0, sticky="w", padx=8, pady=8)
             return
 
@@ -561,7 +627,7 @@ class ProductosCriticosView(ctk.CTkFrame):
                 estado
             ) = alerta
 
-            renglon = ctk.CTkFrame(self.lista_alertas)
+            renglon = ctk.CTkFrame(self.lista_alertas, fg_color=PANEL, corner_radius=8)
             renglon.grid(
                 row=fila, column=0, sticky="ew",
                 padx=3, pady=4
@@ -575,6 +641,7 @@ class ProductosCriticosView(ctk.CTkFrame):
                     f"mínimo {stock_minimo:g} · {fecha}"
                 ),
                 anchor="w",
+                text_color=TEXTO,
                 wraplength=550
             ).grid(
                 row=0, column=0, sticky="ew",
@@ -585,6 +652,9 @@ class ProductosCriticosView(ctk.CTkFrame):
                 renglon,
                 text="Resolver",
                 width=85,
+                fg_color=NEGRO,
+                hover_color=NEGRO_HOVER,
+                text_color=BLANCO,
                 command=lambda aid=alerta_id: self.resolver_alerta(aid)
             ).grid(row=0, column=1, padx=8, pady=5)
 

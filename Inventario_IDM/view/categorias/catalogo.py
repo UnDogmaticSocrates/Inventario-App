@@ -2,11 +2,26 @@
 import customtkinter as ctk
 from tkinter import ttk, messagebox
 
+from view.tema import (
+    FONDO,
+    PANEL,
+    NEGRO,
+    NEGRO_HOVER,
+    VINO,
+    VINO_HOVER,
+    TEXTO,
+    TEXTO_SECUNDARIO,
+    BLANCO,
+    configurar_tabla,
+    boton_normal,
+    boton_destructivo
+)
+
 
 class CategoriasView(ctk.CTkFrame):
 
     def __init__(self, master, categorias_controller, navegacion_controller):
-        super().__init__(master)
+        super().__init__(master, fg_color=FONDO)
 
         self.categorias_controller = categorias_controller
         self.navegacion_controller = navegacion_controller
@@ -28,16 +43,22 @@ class CategoriasView(ctk.CTkFrame):
         ctk.CTkLabel(
             encabezado,
             text="Categorías",
-            font=("Arial", 26, "bold")
+            font=("Arial", 26, "bold"),
+            text_color=TEXTO
         ).grid(row=0, column=0, sticky="w")
 
         ctk.CTkButton(
             encabezado,
             text="+ Agregar categoría",
-            command=self.agregar_categoria
+            command=self.agregar_categoria,
+            **boton_normal(self)
         ).grid(row=0, column=1, padx=(10, 0))
 
-        tabla_frame = ctk.CTkFrame(self)
+        tabla_frame = ctk.CTkFrame(
+            self,
+            fg_color=PANEL,
+            corner_radius=10
+        )
         tabla_frame.grid(
             row=1, column=0, sticky="nsew",
             padx=30, pady=10
@@ -45,11 +66,14 @@ class CategoriasView(ctk.CTkFrame):
         tabla_frame.grid_columnconfigure(0, weight=1)
         tabla_frame.grid_rowconfigure(0, weight=1)
 
+        configurar_tabla()
+
         self.tabla = ttk.Treeview(
             tabla_frame,
             columns=("nombre", "descripcion"),
             show="headings",
-            selectmode="browse"
+            selectmode="browse",
+            style="Cafe.Treeview"
         )
 
         self.tabla.heading("nombre", text="Categoría")
@@ -76,27 +100,29 @@ class CategoriasView(ctk.CTkFrame):
         ctk.CTkButton(
             acciones,
             text="Editar",
-            command=self.editar_categoria
+            command=self.editar_categoria,
+            **boton_normal(self)
         ).pack(side="left", padx=(0, 10))
 
         ctk.CTkButton(
             acciones,
             text="Desactivar",
-            fg_color="#A83232",
-            hover_color="#812525",
-            command=self.desactivar_categoria
+            command=self.desactivar_categoria,
+            **boton_destructivo(self)
         ).pack(side="left", padx=(0, 10))
 
         ctk.CTkButton(
             acciones,
             text="Actualizar",
-            command=self.cargar_categorias
+            command=self.cargar_categorias,
+            **boton_normal(self)
         ).pack(side="left")
 
         ctk.CTkButton(
             acciones,
             text="Regresar al menú",
-            command=self.navegacion_controller.mostrar_menu
+            command=self.navegacion_controller.mostrar_menu,
+            **boton_normal(self)
         ).pack(side="right")
 
     def cargar_categorias(self):
@@ -147,6 +173,7 @@ class CategoriasView(ctk.CTkFrame):
 
     def abrir_formulario(self, id_categoria=None):
         ventana = ctk.CTkToplevel(self)
+        ventana.configure(fg_color=FONDO)
         ventana.title(
             "Editar categoría"
             if id_categoria is not None
@@ -164,20 +191,27 @@ class CategoriasView(ctk.CTkFrame):
                 if id_categoria is not None
                 else "Nueva categoría"
             ),
-            font=("Arial", 22, "bold")
+            font=("Arial", 22, "bold"),
+            text_color=TEXTO
         ).pack(pady=(20, 15))
 
         nombre_entry = ctk.CTkEntry(
             ventana,
             placeholder_text="Nombre de la categoría",
-            width=320
+            width=320,
+            fg_color=BLANCO,
+            border_color="#D5C8B8",
+            text_color=TEXTO
         )
         nombre_entry.pack(pady=8)
 
         descripcion_entry = ctk.CTkEntry(
             ventana,
             placeholder_text="Descripción (opcional)",
-            width=320
+            width=320,
+            fg_color=BLANCO,
+            border_color="#D5C8B8",
+            text_color=TEXTO
         )
         descripcion_entry.pack(pady=8)
 
@@ -258,7 +292,8 @@ class CategoriasView(ctk.CTkFrame):
             ventana,
             text="Guardar",
             command=guardar,
-            width=150
+            width=150,
+            **boton_normal(self)
         ).pack(pady=18)
 
     def desactivar_categoria(self):
