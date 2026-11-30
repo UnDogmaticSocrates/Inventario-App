@@ -1,6 +1,7 @@
-from datetime import date
+
 import customtkinter as ctk
 from tkinter import messagebox
+from datetime import date, datetime
 
 from view.tema import (
     FONDO, PANEL, PANEL_SECUNDARIO,
@@ -19,13 +20,19 @@ class MovimientosView(ctk.CTkFrame):
         self.navegacion_controller = navegacion_controller
         self.productos = []
 
+        self.tipos_movimiento = {
+            "Entrada": "entrada",
+            "Salida": "salida",
+            "Ajuste positivo": "ajuste_positivo",
+            "Ajuste negativo": "ajuste_negativo"
+        }
+
         self.crear_interfaz()
         self.cargar_productos()
 
     def crear_interfaz(self):
 
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(1, weight=1)
 
         # Encabezado
         encabezado = ctk.CTkFrame(
@@ -37,7 +44,7 @@ class MovimientosView(ctk.CTkFrame):
             column=0,
             sticky="ew",
             padx=30,
-            pady=(25, 15)
+            pady=(25, 20)
         )
 
         ctk.CTkLabel(
@@ -54,67 +61,28 @@ class MovimientosView(ctk.CTkFrame):
             text_color=TEXTO_SECUNDARIO
         ).pack(anchor="w", pady=(4, 0))
 
-        # Contenedor principal
-        contenido = ctk.CTkFrame(
+        # Formulario horizontal
+        formulario = ctk.CTkFrame(
             self,
-            fg_color="transparent"
+            fg_color=PANEL,
+            corner_radius=12
         )
-        contenido.grid(
+        formulario.grid(
             row=1,
             column=0,
-            sticky="nsew",
+            sticky="ew",
             padx=30,
             pady=10
         )
 
-        contenido.grid_columnconfigure(0, weight=1)
-        contenido.grid_columnconfigure(1, weight=1)
-        contenido.grid_rowconfigure(0, weight=1)
+        for columna in range(5):
+            formulario.grid_columnconfigure(columna, weight=1)
 
-        # Panel izquierdo: producto
-        panel_producto = ctk.CTkFrame(
-            contenido,
-            fg_color=PANEL,
-            corner_radius=12
-        )
-        panel_producto.grid(
-            row=0,
-            column=0,
-            sticky="nsew",
-            padx=(0, 10),
-            pady=0
-        )
-
-        panel_producto.grid_columnconfigure(0, weight=1)
-
-        ctk.CTkLabel(
-            panel_producto,
-            text="Producto",
-            font=("Arial", 18, "bold"),
-            text_color=TEXTO
-        ).grid(
-            row=0,
-            column=0,
-            sticky="w",
-            padx=20,
-            pady=(20, 15)
-        )
-
-        ctk.CTkLabel(
-            panel_producto,
-            text="Selecciona el producto",
-            font=("Arial", 13),
-            text_color=TEXTO_SECUNDARIO
-        ).grid(
-            row=1,
-            column=0,
-            sticky="w",
-            padx=20,
-            pady=(0, 5)
-        )
+        # Producto
+        self.crear_etiqueta(formulario, "Producto", 0)
 
         self.producto_combo = ctk.CTkComboBox(
-            panel_producto,
+            formulario,
             values=["Cargando productos"],
             command=self.actualizar_stock,
             fg_color=BLANCO,
@@ -127,95 +95,61 @@ class MovimientosView(ctk.CTkFrame):
             dropdown_hover_color=PANEL_SECUNDARIO
         )
         self.producto_combo.grid(
-            row=2,
-            column=0,
+            row=1, column=0,
             sticky="ew",
+            padx=(20, 8),
+            pady=(0, 10)
+        )
+
+        self.stock_label = ctk.CTkLabel(
+            formulario,
+            text="Existencia actual: --",
+            font=("Arial", 12, "bold"),
+            text_color=TEXTO_SECUNDARIO
+        )
+        self.stock_label.grid(
+            row=2, column=0,
+            sticky="w",
             padx=20,
             pady=(0, 20)
         )
 
-        # Existencia actual
-        stock_frame = ctk.CTkFrame(
-            panel_producto,
-            fg_color=PANEL_SECUNDARIO,
-            corner_radius=10
+        # Fecha
+        self.crear_etiqueta(formulario, "Fecha del movimiento", 1)
+
+        self.fecha_entry = ctk.CTkEntry(
+            formulario,
+            placeholder_text="AAAA-MM-DD",
+            fg_color=BLANCO,
+            text_color=TEXTO,
+            border_color=BORDE
         )
-        stock_frame.grid(
-            row=3,
-            column=0,
+        self.fecha_entry.grid(
+            row=1, column=1,
             sticky="ew",
-            padx=20,
-            pady=(5, 20)
+            padx=8,
+            pady=(0, 10)
         )
+        self.fecha_entry.insert(0, date.today().isoformat())
 
         ctk.CTkLabel(
-            stock_frame,
-            text="Existencia actual",
-            font=("Arial", 13),
-            text_color=TEXTO_SECUNDARIO
-        ).pack(
-            anchor="w",
-            padx=15,
-            pady=(12, 2)
-        )
-
-        self.stock_label = ctk.CTkLabel(
-            stock_frame,
-            text="--",
-            font=("Arial", 25, "bold"),
-            text_color=NEGRO
-        )
-        self.stock_label.pack(
-            anchor="w",
-            padx=15,
-            pady=(0, 12)
-        )
-
-        # Panel derecho: movimiento
-        panel_movimiento = ctk.CTkFrame(
-            contenido,
-            fg_color=PANEL,
-            corner_radius=12
-        )
-        panel_movimiento.grid(
-            row=0,
-            column=1,
-            sticky="nsew",
-            padx=(10, 0),
-            pady=0
-        )
-
-        panel_movimiento.grid_columnconfigure(0, weight=1)
-
-        ctk.CTkLabel(
-            panel_movimiento,
-            text="Registrar movimiento",
-            font=("Arial", 18, "bold"),
-            text_color=TEXTO
-        ).grid(
-            row=0,
-            column=0,
-            sticky="w",
-            padx=20,
-            pady=(20, 15)
-        )
-
-        ctk.CTkLabel(
-            panel_movimiento,
-            text="Tipo de movimiento",
-            font=("Arial", 13),
+            formulario,
+            text="Fecha editable",
+            font=("Arial", 12),
             text_color=TEXTO_SECUNDARIO
         ).grid(
-            row=1,
-            column=0,
+            row=2, column=1,
             sticky="w",
-            padx=20,
-            pady=(0, 5)
+            padx=8,
+            pady=(0, 20)
         )
+
+        # Tipo
+        self.crear_etiqueta(formulario, "Tipo de movimiento", 2)
 
         self.tipo_combo = ctk.CTkComboBox(
-            panel_movimiento,
-            values=["Entrada", "Salida", "Ajuste Positivo, Ajuste Negativo"],
+            formulario,
+            values=list(self.tipos_movimiento.keys()),
             fg_color=BLANCO,
             text_color=TEXTO,
             border_color=BORDE,
@@ -223,103 +157,83 @@ class MovimientosView(ctk.CTkFrame):
             button_hover_color=NEGRO_HOVER,
             dropdown_fg_color=BLANCO,
             dropdown_text_color=TEXTO,
-            dropdown_hover_color=PANEL_SECUNDARIO,
-            command=self.actualizar_etiqueta_cantidad
+            dropdown_hover_color=PANEL_SECUNDARIO
         )
-        self.tipo_combo.set("entrada")
+        self.tipo_combo.set("Entrada")
         self.tipo_combo.grid(
-            row=2,
-            column=0,
+            row=1, column=2,
             sticky="ew",
-            padx=20,
-            pady=(0, 15)
-        )
-        
-        ctk.CTkLabel(
-            panel_movimiento,
-            text="Fecha del movimiento",
-            font=("Arial", 13),
-            text_color=TEXTO_SECUNDARIO
-        ).grid(
-            row=3,
-            column=0,
-            sticky="w",
-            padx=20,
-            pady=(0, 5)
+            padx=8,
+            pady=(0, 10)
         )
 
-        self.fecha_entry = ctk.CTkEntry(
-            panel_movimiento,
-            placeholder_text="AAAA-MM-DD",
+        ctk.CTkLabel(
+            formulario,
+            text="Selecciona una operación",
+            font=("Arial", 12),
+            text_color=TEXTO_SECUNDARIO
+        ).grid(
+            row=2, column=2,
+            sticky="w",
+            padx=8,
+            pady=(0, 20)
+        )
+
+        # Cantidad
+        self.crear_etiqueta(formulario, "Cantidad", 3)
+
+        self.cantidad_entry = ctk.CTkEntry(
+            formulario,
+            placeholder_text="Ej. 5 o 2.5",
             fg_color=BLANCO,
             text_color=TEXTO,
             border_color=BORDE
         )
-        self.fecha_entry.grid(
-            row=4,
-            column=0,
-            sticky="ew",
-            padx=20,
-            pady=(0, 15)
-        )
-        self.fecha_entry.insert(0, date.today().isoformat())
-
-        self.cantidad_label = ctk.CTkLabel(
-            panel_movimiento,
-            text="Cantidad",
-            font=("Arial", 13),
-            text_color=TEXTO_SECUNDARIO
-        )
-        self.cantidad_label.grid(
-            row=3,
-            column=0,
-            sticky="w",
-            padx=20,
-            pady=(0, 5)
-        )
-
-        self.cantidad_entry = ctk.CTkEntry(
-            panel_movimiento,
-            placeholder_text="Ej. 5 o 2.5",
-            fg_color=BLANCO,
-            text_color=TEXTO,
-            border_color=BORDE,
-            placeholder_text_color=TEXTO_SECUNDARIO
-        )
         self.cantidad_entry.grid(
-            row=4,
-            column=0,
+            row=1, column=3,
             sticky="ew",
-            padx=20,
-            pady=(0, 15)
+            padx=8,
+            pady=(0, 10)
         )
 
         ctk.CTkLabel(
-            panel_movimiento,
-            text="Motivo",
-            font=("Arial", 13),
+            formulario,
+            text="Unidades a modificar",
+            font=("Arial", 12),
             text_color=TEXTO_SECUNDARIO
         ).grid(
-            row=5,
-            column=0,
+            row=2, column=3,
             sticky="w",
-            padx=20,
-            pady=(0, 5)
+            padx=8,
+            pady=(0, 20)
         )
 
+        # Observaciones
+        self.crear_etiqueta(formulario, "Observaciones", 4)
+
         self.motivo_entry = ctk.CTkEntry(
-            panel_movimiento,
-            placeholder_text="Ej. Compra, consumo o conteo físico",
+            formulario,
+            placeholder_text="Ej. Compra de material",
             fg_color=BLANCO,
             text_color=TEXTO,
-            border_color=BORDE,
-            placeholder_text_color=TEXTO_SECUNDARIO
+            border_color=BORDE
         )
         self.motivo_entry.grid(
-            row=6,
-            column=0,
+            row=1, column=4,
             sticky="ew",
-            padx=20,
+            padx=(8, 20),
+            pady=(0, 10)
+        )
+
+        ctk.CTkLabel(
+            formulario,
+            text="Motivo del movimiento",
+            font=("Arial", 12),
+            text_color=TEXTO_SECUNDARIO
+        ).grid(
+            row=2, column=4,
+            sticky="w",
+            padx=(8, 20),
             pady=(0, 20)
         )
 
@@ -333,7 +247,7 @@ class MovimientosView(ctk.CTkFrame):
             column=0,
             sticky="ew",
             padx=30,
-            pady=(5, 20)
+            pady=15
         )
 
         ctk.CTkButton(
@@ -366,11 +280,31 @@ class MovimientosView(ctk.CTkFrame):
             command=self.navegacion_controller.mostrar_menu
         ).pack(side="right")
 
+    def crear_etiqueta(self, parent, texto, columna):
+        padx = (20, 8) if columna == 0 else (
+            (8, 20) if columna == 4 else 8
+        )
+
+        ctk.CTkLabel(
+            parent,
+            text=texto,
+            font=("Arial", 13),
+            text_color=TEXTO_SECUNDARIO
+        ).grid(
+            row=0,
+            column=columna,
+            sticky="w",
+            padx=padx,
+            pady=(20, 5)
+        )
+
     def cargar_productos(self):
         self.productos = self.productos_controller.obtener_productos()
 
         if not self.productos:
-            self.producto_combo.configure(values=["Sin productos activos"])
+            self.producto_combo.configure(
+                values=["Sin productos activos"]
+            )
             self.producto_combo.set("Sin productos activos")
             return
 
@@ -395,7 +329,9 @@ class MovimientosView(ctk.CTkFrame):
         id_producto = self.obtener_id_producto()
 
         if id_producto is None:
-            self.stock_label.configure(text="--")
+            self.stock_label.configure(
+                text="Existencia actual: --"
+            )
             return
 
         producto = self.productos_controller.obtener_producto_por_id(
@@ -404,11 +340,8 @@ class MovimientosView(ctk.CTkFrame):
 
         if producto:
             self.stock_label.configure(
-                text=f"{producto[4]:g}"
+                text=f"Existencia actual: {producto[4]:g}"
             )
-
-    def actualizar_etiqueta_cantidad(self, tipo):
-        self.cantidad_label.configure(text="Cantidad")
 
     def guardar_movimiento(self):
         id_producto = self.obtener_id_producto()
@@ -421,10 +354,8 @@ class MovimientosView(ctk.CTkFrame):
             )
             return
 
-        cantidad_texto = self.cantidad_entry.get().strip()
-
         try:
-            cantidad = float(cantidad_texto)
+            cantidad = float(self.cantidad_entry.get().strip())
         except ValueError:
             messagebox.showwarning(
                 "Cantidad inválida",
@@ -433,14 +364,47 @@ class MovimientosView(ctk.CTkFrame):
             )
             return
 
-        tipo = self.tipos_movimiento.get(self.tipo_combo.get())
-        motivo = self.motivo_entry.get().strip() or None
+        if cantidad <= 0:
+            messagebox.showwarning(
+                "Cantidad inválida",
+                "La cantidad debe ser mayor que cero.",
+                parent=self
+            )
+            return
+
         fecha_movimiento = self.fecha_entry.get().strip()
 
         try:
-            self.productos_controller.registrar_movimiento(
-                id_producto, tipo, cantidad, motivo, fecha_movimiento
+            datetime.strptime(fecha_movimiento, "%Y-%m-%d")
+        except ValueError:
+            messagebox.showwarning(
+                "Fecha inválida",
+                "Introduce una fecha válida con formato AAAA-MM-DD.",
+                parent=self
             )
+            return
+
+        tipo = self.tipos_movimiento.get(self.tipo_combo.get())
+
+        if tipo is None:
+            messagebox.showwarning(
+                "Tipo inválido",
+                "Selecciona un tipo de movimiento.",
+                parent=self
+            )
+            return
+
+        motivo = self.motivo_entry.get().strip() or None
+
+        try:
+            self.productos_controller.registrar_movimiento(
+                id_producto,
+                tipo,
+                cantidad,
+                motivo,
+                fecha_movimiento
+            )
+
         except (ValueError, TypeError) as error:
             messagebox.showwarning(
                 "Movimiento no registrado",
@@ -448,6 +412,7 @@ class MovimientosView(ctk.CTkFrame):
                 parent=self
             )
             return
+
         except Exception as error:
             messagebox.showerror(
                 "Error",
@@ -483,7 +448,7 @@ class MovimientosView(ctk.CTkFrame):
 
         ventana = ctk.CTkToplevel(self)
         ventana.title("Historial de movimientos")
-        ventana.geometry("1050x500")
+        ventana.geometry("1250x500")
         ventana.configure(fg_color=FONDO)
         ventana.grid_columnconfigure(0, weight=1)
         ventana.grid_rowconfigure(1, weight=1)
@@ -520,7 +485,8 @@ class MovimientosView(ctk.CTkFrame):
 
         encabezados = [
             "ID", "Tipo", "Cantidad",
-            "Existencia final", "Motivo", "Fecha de Movimiento", "Fecha de registro"
+            "Existencia final", "Observaciones",
+            "Fecha movimiento", "Fecha registro"
         ]
 
         anchos = [45, 140, 90, 120, 200, 150, 180]
@@ -558,14 +524,23 @@ class MovimientosView(ctk.CTkFrame):
             ).grid(
                 row=1,
                 column=0,
-                columnspan=6,
+                columnspan=7,
                 padx=10,
                 pady=20
             )
             return
 
         for fila, movimiento in enumerate(historial, start=1):
-            (id_mov, tipo, cantidad, stock, motivo, fecha_movimiento, fecha_registro) = movimiento
+
+            (
+                id_mov,
+                tipo,
+                cantidad,
+                stock,
+                motivo,
+                fecha_movimiento,
+                fecha_registro
+            ) = movimiento
 
             valores = [
                 id_mov,
