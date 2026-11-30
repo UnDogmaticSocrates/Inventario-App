@@ -4,18 +4,9 @@ import dao.productos_criticos_dao
 
 class ProductosCriticosController:
 
-    def crear_producto_critico(
-        self,
-        producto_id,
-        motivo="esencial",
-        frecuencia_reporte="semanal",
-        alertas_activas=True
-    ):
+    def crear_producto_critico(self, producto_id):
         return dao.productos_criticos_dao.crear_producto_critico(
-            producto_id,
-            motivo,
-            frecuencia_reporte,
-            alertas_activas
+            producto_id
         )
 
     def obtener_productos_criticos(self, solo_activos=True):
@@ -29,19 +20,9 @@ class ProductosCriticosController:
             .obtener_producto_critico_por_producto_id(producto_id)
         )
 
-    def actualizar_producto_critico(
-        self,
-        producto_id,
-        motivo,
-        frecuencia_reporte,
-        alertas_activas,
-        activo=True
-    ):
+    def actualizar_producto_critico(self, producto_id, activo=True):
         return dao.productos_criticos_dao.actualizar_producto_critico(
             producto_id,
-            motivo,
-            frecuencia_reporte,
-            alertas_activas,
             activo
         )
 
@@ -61,7 +42,6 @@ class ProductosCriticosController:
     def resolver_alerta(self, id_alerta):
         return dao.productos_criticos_dao.resolver_alerta(id_alerta)
 
-    
     def revisar_stock_productos_criticos(self):
         return (
             dao.productos_criticos_dao

@@ -42,7 +42,7 @@ class MenuView(ctk.CTkFrame):
 
         ctk.CTkLabel(
             identidad,
-            text="CAFETERÍA ASTRAL",
+            text="CAFETERÍA KAIRO´S",
             font=("Arial", 17, "bold"),
             text_color="#FFFFFF"
         ).pack(anchor="w", pady=(8, 0))
@@ -51,7 +51,7 @@ class MenuView(ctk.CTkFrame):
             identidad,
             text="Sistema de gestión",
             font=("Arial", 12),
-            text_color="#A9A49D"
+            text_color="#E9A03A"
         ).pack(anchor="w")
 
         # Navegación
@@ -76,6 +76,7 @@ class MenuView(ctk.CTkFrame):
         self.crear_boton("⚙", "Configuración", None)
 
         # Pie de barra lateral
+        # Pie de barra lateral
         pie_sidebar = ctk.CTkFrame(
             self.sidebar,
             fg_color="transparent"
@@ -84,10 +85,24 @@ class MenuView(ctk.CTkFrame):
 
         ctk.CTkLabel(
             pie_sidebar,
-            text="Inventario Cafeteria Astral", #Cambiar por una ruta de cambio de nombre 
-            font=("Arial", 11),
-            text_color="#A9A49D"
-        ).pack(anchor="w", pady=(0, 10))
+            text="Desarrollado por",
+            font=("Arial", 10),
+            text_color="#8F8981"
+        ).pack(anchor="w")
+
+        ctk.CTkLabel(
+            pie_sidebar,
+            text="Aletheia Análisis",
+            font=("Arial", 13, "bold"),
+            text_color="#E9A03A"
+        ).pack(anchor="w", pady=(2, 4))
+
+        ctk.CTkLabel(
+            pie_sidebar,
+            text="WhatsApp: 6645148726",
+            font=("Arial", 10),
+            text_color="#BDB7AF"
+        ).pack(anchor="w", pady=(0, 12))
 
         ctk.CTkButton(
             pie_sidebar,
@@ -143,7 +158,7 @@ class MenuView(ctk.CTkFrame):
 
         ctk.CTkLabel(
             encabezado,
-            text="Cafetería Astral",
+            text="Cafetería Kairo´s",
             font=("Arial", 13),
             text_color="#77716A"
         ).grid(

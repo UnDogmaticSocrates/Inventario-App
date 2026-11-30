@@ -43,13 +43,19 @@ class ProductosCriticosView(ctk.CTkFrame):
 
     def crear_interfaz(self):
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(2, weight=1)
+        self.grid_rowconfigure(3, weight=1)
 
         # Encabezado
-        encabezado = ctk.CTkFrame(self, fg_color="transparent")
+        encabezado = ctk.CTkFrame(
+            self,
+            fg_color="transparent"
+        )
         encabezado.grid(
-            row=0, column=0, sticky="ew",
-            padx=25, pady=(20, 10)
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=25,
+            pady=(20, 10)
         )
         encabezado.grid_columnconfigure(0, weight=1)
 
@@ -73,46 +79,61 @@ class ProductosCriticosView(ctk.CTkFrame):
         ctk.CTkLabel(
             self,
             text=(
-                "Administra materiales esenciales, difíciles de conseguir "
-                "y sus alertas de inventario."
+                "Administra los productos esenciales del inventario. "
+                "Los productos críticos generan alertas automáticas "
+                "cuando su existencia cae por debajo del stock mínimo."
             ),
             text_color=TEXTO_SECUNDARIO,
-            wraplength=850,
+            wraplength=950,
             justify="left"
         ).grid(
-            row=1, column=0, sticky="w",
-            padx=25, pady=(0, 15)
+            row=1,
+            column=0,
+            sticky="w",
+            padx=25,
+            pady=(0, 15)
         )
 
-        # Área principal
-        principal = ctk.CTkFrame(self, fg_color="transparent")
-        principal.grid(
-            row=2, column=0, sticky="nsew",
-            padx=25, pady=(0, 15)
+        # Formulario horizontal
+        formulario = ctk.CTkFrame(
+            self,
+            fg_color=PANEL,
+            corner_radius=10
         )
-        principal.grid_columnconfigure(0, weight=1)
-        principal.grid_columnconfigure(1, weight=2)
-        principal.grid_rowconfigure(0, weight=1)
-
-        # Formulario
-        formulario = ctk.CTkFrame(principal, fg_color=PANEL, corner_radius=10)
         formulario.grid(
-            row=0, column=0, sticky="nsew",
-            padx=(0, 10), pady=0
+            row=2,
+            column=0,
+            sticky="ew",
+            padx=25,
+            pady=(0, 15)
+        )
+
+        formulario.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(
+            formulario,
+            text="Registrar producto crítico",
+            font=("Arial", 17, "bold"),
+            text_color=TEXTO
+        ).grid(
+            row=0,
+            column=0,
+            columnspan=3,
+            sticky="w",
+            padx=15,
+            pady=(12, 8)
         )
 
         ctk.CTkLabel(
             formulario,
-            text="Configurar producto",
-            font=("Arial", 18, "bold"),
+            text="Producto",
             text_color=TEXTO
-        ).pack(anchor="w", padx=15, pady=(15, 12))
-
-        ctk.CTkLabel(
-            formulario,
-            text="Producto existente",
-            text_color=TEXTO
-        ).pack(anchor="w", padx=15)
+        ).grid(
+            row=1,
+            column=0,
+            sticky="w",
+            padx=15
+        )
 
         self.selector_producto = ctk.CTkComboBox(
             formulario,
@@ -127,101 +148,59 @@ class ProductosCriticosView(ctk.CTkFrame):
             dropdown_hover_color=PANEL_SECUNDARIO,
             dropdown_text_color=TEXTO
         )
-        self.selector_producto.pack(
-            fill="x", padx=15, pady=(5, 12)
+        self.selector_producto.grid(
+            row=2,
+            column=0,
+            sticky="ew",
+            padx=15,
+            pady=(5, 15)
         )
-
-        ctk.CTkLabel(
-            formulario,
-            text="Motivo",
-            text_color=TEXTO
-        ).pack(anchor="w", padx=15)
-
-        self.selector_motivo = ctk.CTkOptionMenu(
-            formulario,
-            values=[
-                "esencial",
-                "dificil_conseguir",
-                "ambos"
-            ],
-            fg_color=NEGRO,
-            button_color=NEGRO,
-            button_hover_color=NEGRO_HOVER,
-            text_color=BLANCO,
-            dropdown_fg_color=PANEL,
-            dropdown_hover_color=PANEL_SECUNDARIO,
-            dropdown_text_color=TEXTO
-        )
-        self.selector_motivo.pack(
-            fill="x", padx=15, pady=(5, 12)
-        )
-
-        ctk.CTkLabel(
-            formulario,
-            text="Periodicidad del reporte",
-            text_color=TEXTO
-        ).pack(anchor="w", padx=15)
-
-        self.selector_frecuencia = ctk.CTkOptionMenu(
-            formulario,
-            values=[
-                "cada_3_dias",
-                "semanal",
-                "desactivado"
-            ],
-            fg_color=NEGRO,
-            button_color=NEGRO,
-            button_hover_color=NEGRO_HOVER,
-            text_color=BLANCO,
-            dropdown_fg_color=PANEL,
-            dropdown_hover_color=PANEL_SECUNDARIO,
-            dropdown_text_color=TEXTO
-        )
-        self.selector_frecuencia.pack(
-            fill="x", padx=15, pady=(5, 12)
-        )
-
-        self.checkbox_alertas = ctk.CTkCheckBox(
-            formulario,
-            text="Activar alertas de stock bajo",
-            text_color=TEXTO,
-            fg_color=NEGRO,
-            hover_color=NEGRO_HOVER,
-            border_color=NEGRO,
-            checkmark_color=BLANCO
-        )
-        self.checkbox_alertas.pack(
-            anchor="w", padx=15, pady=(5, 15)
-        )
-        self.checkbox_alertas.select()
 
         self.boton_guardar = ctk.CTkButton(
             formulario,
             text="Registrar como crítico",
+            width=180,
             fg_color=NEGRO,
             hover_color=NEGRO_HOVER,
             text_color=BLANCO,
             command=self.guardar_producto_critico
         )
-        self.boton_guardar.pack(
-            fill="x", padx=15, pady=(0, 8)
+        self.boton_guardar.grid(
+            row=2,
+            column=1,
+            padx=10,
+            pady=(5, 15)
         )
 
         ctk.CTkButton(
             formulario,
-            text="Limpiar formulario",
+            text="Limpiar",
+            width=100,
             fg_color=PANEL_SECUNDARIO,
             hover_color="#C9B397",
             text_color=TEXTO,
             command=self.limpiar_formulario
-        ).pack(fill="x", padx=15, pady=(0, 15))
-
-        # Tabla y controles
-        panel_lista = ctk.CTkFrame(principal, fg_color=PANEL, corner_radius=10)
-        panel_lista.grid(
-            row=0, column=1, sticky="nsew",
-            padx=(10, 0), pady=0
+        ).grid(
+            row=2,
+            column=2,
+            padx=(5, 15),
+            pady=(5, 15)
         )
+
+        # Lista de productos críticos
+        panel_lista = ctk.CTkFrame(
+            self,
+            fg_color=PANEL,
+            corner_radius=10
+        )
+        panel_lista.grid(
+            row=3,
+            column=0,
+            sticky="nsew",
+            padx=25,
+            pady=(0, 15)
+        )
+
         panel_lista.grid_columnconfigure(0, weight=1)
         panel_lista.grid_rowconfigure(1, weight=1)
 
@@ -230,8 +209,11 @@ class ProductosCriticosView(ctk.CTkFrame):
             fg_color="transparent"
         )
         barra.grid(
-            row=0, column=0, sticky="ew",
-            padx=12, pady=12
+            row=0,
+            column=0,
+            sticky="ew",
+            padx=12,
+            pady=12
         )
         barra.grid_columnconfigure(0, weight=1)
 
@@ -262,18 +244,31 @@ class ProductosCriticosView(ctk.CTkFrame):
             command=self.actualizar_pantalla
         ).grid(row=0, column=2, padx=(5, 0))
 
-        self.lista = ctk.CTkScrollableFrame(panel_lista, fg_color=FONDO)
+        self.lista = ctk.CTkScrollableFrame(
+            panel_lista,
+            fg_color=FONDO
+        )
         self.lista.grid(
-            row=1, column=0, sticky="nsew",
-            padx=12, pady=(0, 12)
+            row=1,
+            column=0,
+            sticky="nsew",
+            padx=12,
+            pady=(0, 12)
         )
         self.lista.grid_columnconfigure(0, weight=1)
 
         # Alertas pendientes
-        panel_alertas = ctk.CTkFrame(self, fg_color=PANEL, corner_radius=10)
+        panel_alertas = ctk.CTkFrame(
+            self,
+            fg_color=PANEL,
+            corner_radius=10
+        )
         panel_alertas.grid(
-            row=3, column=0, sticky="ew",
-            padx=25, pady=(0, 20)
+            row=4,
+            column=0,
+            sticky="ew",
+            padx=25,
+            pady=(0, 20)
         )
         panel_alertas.grid_columnconfigure(0, weight=1)
 
@@ -283,20 +278,30 @@ class ProductosCriticosView(ctk.CTkFrame):
             font=("Arial", 17, "bold"),
             text_color=TEXTO
         ).grid(
-            row=0, column=0, sticky="w",
-            padx=15, pady=(12, 5)
+            row=0,
+            column=0,
+            sticky="w",
+            padx=15,
+            pady=(12, 5)
         )
 
         self.lista_alertas = ctk.CTkScrollableFrame(
             panel_alertas,
-            height=100,
+            height=110,
             fg_color=FONDO
         )
         self.lista_alertas.grid(
-            row=1, column=0, sticky="ew",
-            padx=12, pady=(0, 12)
+            row=1,
+            column=0,
+            sticky="ew",
+            padx=12,
+            pady=(0, 12)
         )
         self.lista_alertas.grid_columnconfigure(0, weight=1)
+
+    # --------------------------------------------------
+    # PRODUCTOS
+    # --------------------------------------------------
 
     def cargar_productos(self):
         self.productos = self.productos_controller.obtener_productos()
@@ -306,16 +311,19 @@ class ProductosCriticosView(ctk.CTkFrame):
 
         for producto in self.productos:
             producto_id = producto[0]
-            codigo = producto[1]
+            codigo = producto[1] or "Sin código"
             nombre = producto[2]
 
             opcion = f"{codigo} | {nombre} (ID: {producto_id})"
+
             opciones.append(opcion)
             self.productos_por_opcion[opcion] = producto_id
 
         if opciones:
             self.selector_producto.configure(values=opciones)
-            self.selector_producto.set(opciones[0])
+
+            if self.selector_producto.get() not in opciones:
+                self.selector_producto.set(opciones[0])
         else:
             self.selector_producto.configure(
                 values=["No hay productos disponibles"]
@@ -328,40 +336,28 @@ class ProductosCriticosView(ctk.CTkFrame):
         if producto_id is None:
             return
 
-        producto_critico = (
-            self.controller.obtener_producto_critico_por_producto_id(
-                producto_id
-            )
+        registro = (
+            self.controller
+            .obtener_producto_critico_por_producto_id(producto_id)
         )
 
-        if producto_critico:
-            self.cargar_en_formulario(producto_id, producto_critico)
+        self.producto_critico_seleccionado = (
+            producto_id if registro else None
+        )
+
+        if registro:
+            if registro[2]:
+                self.boton_guardar.configure(
+                    text="Producto ya registrado"
+                )
+            else:
+                self.boton_guardar.configure(
+                    text="Reactivar producto crítico"
+                )
         else:
-            self.producto_critico_seleccionado = None
-            self.selector_motivo.set("esencial")
-            self.selector_frecuencia.set("semanal")
-            self.checkbox_alertas.select()
             self.boton_guardar.configure(
                 text="Registrar como crítico"
             )
-
-    def cargar_en_formulario(self, producto_id, registro):
-        self.producto_critico_seleccionado = producto_id
-
-        # Columnas de productos_criticos:
-        # 0 id, 1 producto_id, 2 motivo, 3 frecuencia,
-        # 4 alertas_activas, 5 activo, 6 fecha_creacion.
-        self.selector_motivo.set(registro[2])
-        self.selector_frecuencia.set(registro[3])
-
-        if registro[4]:
-            self.checkbox_alertas.select()
-        else:
-            self.checkbox_alertas.deselect()
-
-        self.boton_guardar.configure(
-            text="Guardar cambios"
-        )
 
     def guardar_producto_critico(self):
         opcion = self.selector_producto.get()
@@ -374,10 +370,6 @@ class ProductosCriticosView(ctk.CTkFrame):
             )
             return
 
-        motivo = self.selector_motivo.get()
-        frecuencia = self.selector_frecuencia.get()
-        alertas_activas = bool(self.checkbox_alertas.get())
-
         try:
             existente = (
                 self.controller
@@ -385,46 +377,46 @@ class ProductosCriticosView(ctk.CTkFrame):
             )
 
             if existente is None:
-                self.controller.crear_producto_critico(
-                    producto_id=producto_id,
-                    motivo=motivo,
-                    frecuencia_reporte=frecuencia,
-                    alertas_activas=alertas_activas
-                )
+                self.controller.crear_producto_critico(producto_id)
                 mensaje = "El producto se registró como crítico."
 
-            else:
+            elif existente[2] == 0:
                 resultado = self.controller.actualizar_producto_critico(
-                    producto_id=producto_id,
-                    motivo=motivo,
-                    frecuencia_reporte=frecuencia,
-                    alertas_activas=alertas_activas,
+                    producto_id,
                     activo=True
                 )
 
                 if not resultado:
                     messagebox.showerror(
                         "Error",
-                        "No se pudo actualizar el producto crítico."
+                        "No se pudo reactivar el producto crítico."
                     )
                     return
 
-                mensaje = "Se actualizaron los datos del producto crítico."
+                mensaje = "El producto crítico fue reactivado."
+
+            else:
+                messagebox.showinfo(
+                    "Productos críticos",
+                    "Este producto ya está registrado como crítico."
+                )
+                return
 
             self.producto_critico_seleccionado = producto_id
+
             self.cargar_productos_criticos()
             self.cargar_alertas()
+            self.seleccionar_producto(opcion)
 
-            self.boton_guardar.configure(
-                text="Guardar cambios"
+            messagebox.showinfo(
+                "Productos críticos",
+                mensaje
             )
-
-            messagebox.showinfo("Productos críticos", mensaje)
 
         except Exception as error:
             messagebox.showerror(
                 "No se pudo guardar",
-                f"Ocurrió un error al guardar el producto crítico:\n{error}"
+                f"Ocurrió un error:\n{error}"
             )
 
     def cargar_productos_criticos(self):
@@ -442,10 +434,17 @@ class ProductosCriticosView(ctk.CTkFrame):
                 self.lista,
                 text="Todavía no hay productos críticos registrados.",
                 text_color=TEXTO_SECUNDARIO
-            ).grid(row=0, column=0, padx=10, pady=15, sticky="w")
+            ).grid(
+                row=0,
+                column=0,
+                padx=10,
+                pady=15,
+                sticky="w"
+            )
             return
 
         for fila, producto in enumerate(self.productos_criticos):
+
             (
                 registro_id,
                 producto_id,
@@ -456,47 +455,55 @@ class ProductosCriticosView(ctk.CTkFrame):
                 stock_minimo,
                 unidad_id,
                 unidad,
-                motivo,
-                frecuencia,
-                alertas_activas,
                 activo,
                 fecha
             ) = producto
 
-            tarjeta = ctk.CTkFrame(self.lista, fg_color=PANEL, corner_radius=8)
-            tarjeta.grid(
-                row=fila, column=0, sticky="ew",
-                padx=3, pady=5
+            tarjeta = ctk.CTkFrame(
+                self.lista,
+                fg_color=PANEL,
+                corner_radius=8
             )
+            tarjeta.grid(
+                row=fila,
+                column=0,
+                sticky="ew",
+                padx=3,
+                pady=5
+            )
+
             tarjeta.grid_columnconfigure(0, weight=1)
 
             unidad_texto = unidad or "sin unidad"
 
             ctk.CTkLabel(
                 tarjeta,
-                text=f"{codigo} · {nombre}",
+                text=f"{codigo or 'Sin código'} · {nombre}",
                 font=("Arial", 15, "bold"),
                 text_color=TEXTO,
                 anchor="w"
             ).grid(
-                row=0, column=0, sticky="ew",
-                padx=10, pady=(8, 2)
+                row=0,
+                column=0,
+                sticky="ew",
+                padx=10,
+                pady=(8, 2)
             )
 
             ctk.CTkLabel(
                 tarjeta,
                 text=(
-                    f"Motivo: {motivo} | Reporte: {frecuencia}\n"
-                    f"Stock: {stock:g} {unidad_texto} | "
-                    f"Mínimo: {stock_minimo:g} {unidad_texto}\n"
-                    f"Alertas: {'activas' if alertas_activas else 'desactivadas'}"
+                    f"Stock actual: {stock:g} {unidad_texto}  |  "
+                    f"Stock mínimo: {stock_minimo:g} {unidad_texto}"
                 ),
                 anchor="w",
-                justify="left",
                 text_color=TEXTO_SECUNDARIO
             ).grid(
-                row=1, column=0, sticky="ew",
-                padx=10, pady=(0, 8)
+                row=1,
+                column=0,
+                sticky="ew",
+                padx=10,
+                pady=(0, 8)
             )
 
             acciones = ctk.CTkFrame(
@@ -504,49 +511,22 @@ class ProductosCriticosView(ctk.CTkFrame):
                 fg_color="transparent"
             )
             acciones.grid(
-                row=0, column=1, rowspan=2,
-                padx=8, pady=8
+                row=0,
+                column=1,
+                rowspan=2,
+                padx=8,
+                pady=8
             )
 
             ctk.CTkButton(
                 acciones,
-                text="Editar",
-                width=75,
-                fg_color=NEGRO,
-                hover_color=NEGRO_HOVER,
-                text_color=BLANCO,
-                command=lambda pid=producto_id: self.editar_producto(pid)
-            ).pack(pady=(0, 5))
-
-            ctk.CTkButton(
-                acciones,
                 text="Desactivar",
-                width=75,
+                width=90,
                 fg_color=VINO,
                 hover_color=VINO_HOVER,
                 text_color=BLANCO,
                 command=lambda pid=producto_id: self.desactivar_producto(pid)
             ).pack()
-
-    def editar_producto(self, producto_id):
-        for opcion, pid in self.productos_por_opcion.items():
-            if pid == producto_id:
-                self.selector_producto.set(opcion)
-                break
-
-        registro = self.controller.obtener_producto_critico_por_producto_id(
-            producto_id
-        )
-
-        if registro is None:
-            messagebox.showwarning(
-                "Registro no encontrado",
-                "Este producto ya no está registrado como crítico."
-            )
-            self.cargar_productos_criticos()
-            return
-
-        self.cargar_en_formulario(producto_id, registro)
 
     def desactivar_producto(self, producto_id):
         confirmar = messagebox.askyesno(
@@ -566,6 +546,7 @@ class ProductosCriticosView(ctk.CTkFrame):
             self.limpiar_formulario()
             self.cargar_productos_criticos()
             self.cargar_alertas()
+
             messagebox.showinfo(
                 "Productos críticos",
                 "El producto dejó de estar en la lista de críticos."
@@ -573,26 +554,28 @@ class ProductosCriticosView(ctk.CTkFrame):
         else:
             messagebox.showwarning(
                 "Sin cambios",
-                "No se encontró un registro activo para desactivar."
+                "No se encontró un registro para desactivar."
             )
+
+    # --------------------------------------------------
+    # ALERTAS
+    # --------------------------------------------------
 
     def revisar_stock(self):
         try:
-            resultado = self.controller.revisar_stock_productos_criticos()
+            resultado = (
+                self.controller.revisar_stock_productos_criticos()
+            )
 
             self.cargar_productos_criticos()
             self.cargar_alertas()
 
             messagebox.showinfo(
                 "Revisión terminada",
-                "Productos revisados: "
-                f"{resultado['revisados']}\n"
-                "Alertas creadas: "
-                f"{resultado['alertas_creadas']}\n"
-                "Alertas actualizadas: "
-                f"{resultado['alertas_actualizadas']}\n"
-                "Alertas resueltas: "
-                f"{resultado['alertas_resueltas']}"
+                f"Productos revisados: {resultado['revisados']}\n"
+                f"Alertas creadas: {resultado['alertas_creadas']}\n"
+                f"Alertas actualizadas: {resultado['alertas_actualizadas']}\n"
+                f"Alertas resueltas: {resultado['alertas_resueltas']}"
             )
 
         except Exception as error:
@@ -612,10 +595,17 @@ class ProductosCriticosView(ctk.CTkFrame):
                 self.lista_alertas,
                 text="No hay alertas pendientes.",
                 text_color=TEXTO_SECUNDARIO
-            ).grid(row=0, column=0, sticky="w", padx=8, pady=8)
+            ).grid(
+                row=0,
+                column=0,
+                sticky="w",
+                padx=8,
+                pady=8
+            )
             return
 
         for fila, alerta in enumerate(alertas):
+
             (
                 alerta_id,
                 producto_id,
@@ -627,25 +617,36 @@ class ProductosCriticosView(ctk.CTkFrame):
                 estado
             ) = alerta
 
-            renglon = ctk.CTkFrame(self.lista_alertas, fg_color=PANEL, corner_radius=8)
-            renglon.grid(
-                row=fila, column=0, sticky="ew",
-                padx=3, pady=4
+            renglon = ctk.CTkFrame(
+                self.lista_alertas,
+                fg_color=PANEL,
+                corner_radius=8
             )
+            renglon.grid(
+                row=fila,
+                column=0,
+                sticky="ew",
+                padx=3,
+                pady=4
+            )
+
             renglon.grid_columnconfigure(0, weight=1)
 
             ctk.CTkLabel(
                 renglon,
                 text=(
-                    f"{codigo} · {nombre}: stock {stock:g}, "
-                    f"mínimo {stock_minimo:g} · {fecha}"
+                    f"{codigo or 'Sin código'} · {nombre}: "
+                    f"stock {stock:g}, mínimo {stock_minimo:g} · {fecha}"
                 ),
                 anchor="w",
                 text_color=TEXTO,
-                wraplength=550
+                wraplength=650
             ).grid(
-                row=0, column=0, sticky="ew",
-                padx=8, pady=8
+                row=0,
+                column=0,
+                sticky="ew",
+                padx=8,
+                pady=8
             )
 
             ctk.CTkButton(
@@ -656,23 +657,35 @@ class ProductosCriticosView(ctk.CTkFrame):
                 hover_color=NEGRO_HOVER,
                 text_color=BLANCO,
                 command=lambda aid=alerta_id: self.resolver_alerta(aid)
-            ).grid(row=0, column=1, padx=8, pady=5)
+            ).grid(
+                row=0,
+                column=1,
+                padx=8,
+                pady=5
+            )
 
     def resolver_alerta(self, alerta_id):
-        if not messagebox.askyesno(
+        confirmar = messagebox.askyesno(
             "Resolver alerta",
             "¿Marcar esta alerta como resuelta?"
-        ):
+        )
+
+        if not confirmar:
             return
 
         resultado = self.controller.resolver_alerta(alerta_id)
 
         if resultado:
             self.cargar_alertas()
+
             messagebox.showinfo(
                 "Alertas",
                 "La alerta se marcó como resuelta."
             )
+
+    # --------------------------------------------------
+    # UTILIDADES
+    # --------------------------------------------------
 
     def limpiar_formulario(self):
         self.producto_critico_seleccionado = None
@@ -681,9 +694,6 @@ class ProductosCriticosView(ctk.CTkFrame):
             primera_opcion = next(iter(self.productos_por_opcion))
             self.selector_producto.set(primera_opcion)
 
-        self.selector_motivo.set("esencial")
-        self.selector_frecuencia.set("semanal")
-        self.checkbox_alertas.select()
         self.boton_guardar.configure(
             text="Registrar como crítico"
         )

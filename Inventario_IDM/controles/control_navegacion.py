@@ -66,7 +66,7 @@ class NavegacionController:
 
         ctk.CTkLabel(
             inicio,
-            text="Bienvenido a Cafetería Astral",
+            text="Bienvenido Aldair",
             font=("Arial", 28, "bold"),
             text_color="#292724"
         ).pack(anchor="w", pady=(15, 5))

@@ -2,29 +2,14 @@
 from base_datos.conection import conectar
 
 
-def crear_producto_critico(
-    producto_id,
-    motivo="esencial",
-    frecuencia_reporte="semanal",
-    alertas_activas=True
-):
+def crear_producto_critico(producto_id):
     conexion = conectar()
 
     try:
         cursor = conexion.execute("""
-            INSERT INTO productos_criticos (
-                producto_id,
-                motivo,
-                frecuencia_reporte,
-                alertas_activas
-            )
-            VALUES (?, ?, ?, ?)
-        """, (
-            producto_id,
-            motivo,
-            frecuencia_reporte,
-            int(alertas_activas)
-        ))
+            INSERT INTO productos_criticos (producto_id)
+            VALUES (?)
+        """, (producto_id,))
 
         conexion.commit()
         return cursor.lastrowid
@@ -48,9 +33,6 @@ def obtener_productos_criticos(solo_activos=True):
                 p.stock_minimo,
                 p.unidad_id,
                 u.nombre AS unidad,
-                pc.motivo,
-                pc.frecuencia_reporte,
-                pc.alertas_activas,
                 pc.activo,
                 pc.fecha_creacion
             FROM productos_criticos pc
@@ -68,8 +50,7 @@ def obtener_productos_criticos(solo_activos=True):
 
         consulta += " ORDER BY p.nombre COLLATE NOCASE"
 
-        cursor = conexion.execute(consulta)
-        return cursor.fetchall()
+        return conexion.execute(consulta).fetchall()
 
     finally:
         conexion.close()
@@ -79,65 +60,68 @@ def obtener_producto_critico_por_producto_id(producto_id):
     conexion = conectar()
 
     try:
-        cursor = conexion.execute("""
+        return conexion.execute("""
             SELECT *
             FROM productos_criticos
             WHERE producto_id = ?
-        """, (producto_id,))
-
-        return cursor.fetchone()
+        """, (producto_id,)).fetchone()
 
     finally:
         conexion.close()
 
 
-def actualizar_producto_critico(
-    producto_id,
-    motivo,
-    frecuencia_reporte,
-    alertas_activas,
-    activo=True
-):
+def actualizar_producto_critico(producto_id, activo=True):
     conexion = conectar()
 
     try:
         cursor = conexion.execute("""
             UPDATE productos_criticos
-            SET motivo = ?,
-                frecuencia_reporte = ?,
-                alertas_activas = ?,
-                activo = ?
+            SET activo = ?
             WHERE producto_id = ?
-        """, (
-            motivo,
-            frecuencia_reporte,
-            int(alertas_activas),
-            int(activo),
-            producto_id
-        ))
+        """, (int(activo), producto_id))
 
         conexion.commit()
         return cursor.rowcount > 0
 
     finally:
         conexion.close()
+
 
 
 def desactivar_producto_critico(producto_id):
     conexion = conectar()
 
     try:
-        cursor = conexion.execute("""
+        cursor = conexion.cursor()
+
+        cursor.execute("""
             UPDATE productos_criticos
             SET activo = 0
             WHERE producto_id = ?
+              AND activo = 1
+        """, (producto_id,))
+
+        if cursor.rowcount == 0:
+            conexion.rollback()
+            return False
+
+        cursor.execute("""
+            UPDATE alertas_inventario
+            SET estado = 'resuelta'
+            WHERE producto_id = ?
+              AND estado IN ('pendiente', 'notificada')
         """, (producto_id,))
 
         conexion.commit()
-        return cursor.rowcount > 0
+        return True
+
+    except Exception:
+        conexion.rollback()
+        raise
 
     finally:
         conexion.close()
+
 
 
 def registrar_alerta(producto_id, stock_detectado, stock_minimo):
@@ -168,7 +152,7 @@ def obtener_alertas_pendientes():
     conexion = conectar()
 
     try:
-        cursor = conexion.execute("""
+        return conexion.execute("""
             SELECT
                 a.id,
                 a.producto_id,
@@ -183,9 +167,7 @@ def obtener_alertas_pendientes():
                 ON p.id = a.producto_id
             WHERE a.estado = 'pendiente'
             ORDER BY a.fecha_deteccion
-        """)
-
-        return cursor.fetchall()
+        """).fetchall()
 
     finally:
         conexion.close()
@@ -227,6 +209,7 @@ def resolver_alerta(id_alerta):
     finally:
         conexion.close()
 
+
 def revisar_stock_productos_criticos():
     conexion = conectar()
 
@@ -243,35 +226,19 @@ def revisar_stock_productos_criticos():
         productos = cursor.execute("""
             SELECT
                 pc.producto_id,
-                p.nombre,
                 p.stock,
-                p.stock_minimo,
-                pc.alertas_activas,
-                pc.activo,
-                p.activo
+                p.stock_minimo
             FROM productos_criticos pc
             INNER JOIN productos p
                 ON p.id = pc.producto_id
+            WHERE pc.activo = 1
+              AND p.activo = 1
         """).fetchall()
 
-        for producto in productos:
-            (
-                producto_id,
-                nombre,
-                stock,
-                stock_minimo,
-                alertas_activas,
-                critico_activo,
-                producto_activo
-            ) = producto
-
-            # Solo se revisan productos activos con alertas habilitadas.
-            if not critico_activo or not producto_activo or not alertas_activas:
-                continue
+        for producto_id, stock, stock_minimo in productos:
 
             resultado["revisados"] += 1
 
-            # Buscamos una alerta que todavía no esté resuelta.
             alerta = cursor.execute("""
                 SELECT id, estado
                 FROM alertas_inventario
@@ -282,6 +249,7 @@ def revisar_stock_productos_criticos():
             """, (producto_id,)).fetchone()
 
             if stock < stock_minimo:
+
                 if alerta is None:
                     cursor.execute("""
                         INSERT INTO alertas_inventario (
@@ -290,7 +258,11 @@ def revisar_stock_productos_criticos():
                             stock_minimo
                         )
                         VALUES (?, ?, ?)
-                    """, (producto_id, stock, stock_minimo))
+                    """, (
+                        producto_id,
+                        stock,
+                        stock_minimo
+                    ))
 
                     resultado["alertas_creadas"] += 1
 
@@ -300,12 +272,13 @@ def revisar_stock_productos_criticos():
                         SET stock_detectado = ?,
                             stock_minimo = ?
                         WHERE id = ?
-                    """, (stock, stock_minimo, alerta[0]))
+                    """, (
+                        stock,
+                        stock_minimo,
+                        alerta[0]
+                    ))
 
                     resultado["alertas_actualizadas"] += 1
-
-                # Si ya fue notificada, no se genera otra alerta
-                # mientras siga abierta la misma situación.
 
             elif alerta is not None:
                 cursor.execute("""
