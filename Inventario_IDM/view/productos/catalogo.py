@@ -193,6 +193,8 @@ class CatalogoProductosView(ctk.CTkFrame):
         ctk.CTkButton(
             acciones,
             text="Editar producto",
+            fg_color= NEGRO,
+            hover_color=NEGRO_HOVER,
             command=self.editar_producto
         ).pack(side="left", padx=(0, 10))
 
@@ -208,6 +210,8 @@ class CatalogoProductosView(ctk.CTkFrame):
         ctk.CTkButton(
             acciones,
             text="Productos desactivados",
+            fg_color= NEGRO,
+            hover_color=NEGRO_HOVER,
             command=self.mostrar_productos_desactivados
         ).pack(side="left", padx=(10, 0))
 
@@ -227,6 +231,8 @@ class CatalogoProductosView(ctk.CTkFrame):
         ctk.CTkButton(
             pie,
             text="Regresar al menú",
+            fg_color= NEGRO,
+            hover_color=NEGRO_HOVER,
             width=140,
             command=self.navegacion_controller.mostrar_menu
         ).grid(row=0, column=1, sticky="e")

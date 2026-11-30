@@ -1,4 +1,4 @@
-
+from datetime import date
 import customtkinter as ctk
 from tkinter import messagebox
 
@@ -215,7 +215,7 @@ class MovimientosView(ctk.CTkFrame):
 
         self.tipo_combo = ctk.CTkComboBox(
             panel_movimiento,
-            values=["entrada", "salida", "ajuste"],
+            values=["Entrada", "Salida", "Ajuste Positivo, Ajuste Negativo"],
             fg_color=BLANCO,
             text_color=TEXTO,
             border_color=BORDE,
@@ -234,6 +234,35 @@ class MovimientosView(ctk.CTkFrame):
             padx=20,
             pady=(0, 15)
         )
+        
+        ctk.CTkLabel(
+            panel_movimiento,
+            text="Fecha del movimiento",
+            font=("Arial", 13),
+            text_color=TEXTO_SECUNDARIO
+        ).grid(
+            row=3,
+            column=0,
+            sticky="w",
+            padx=20,
+            pady=(0, 5)
+        )
+
+        self.fecha_entry = ctk.CTkEntry(
+            panel_movimiento,
+            placeholder_text="AAAA-MM-DD",
+            fg_color=BLANCO,
+            text_color=TEXTO,
+            border_color=BORDE
+        )
+        self.fecha_entry.grid(
+            row=4,
+            column=0,
+            sticky="ew",
+            padx=20,
+            pady=(0, 15)
+        )
+        self.fecha_entry.insert(0, date.today().isoformat())
 
         self.cantidad_label = ctk.CTkLabel(
             panel_movimiento,
@@ -379,12 +408,7 @@ class MovimientosView(ctk.CTkFrame):
             )
 
     def actualizar_etiqueta_cantidad(self, tipo):
-        if tipo == "ajuste":
-            texto = "Existencia física contada"
-        else:
-            texto = "Cantidad"
-
-        self.cantidad_label.configure(text=texto)
+        self.cantidad_label.configure(text="Cantidad")
 
     def guardar_movimiento(self):
         id_producto = self.obtener_id_producto()
@@ -409,12 +433,13 @@ class MovimientosView(ctk.CTkFrame):
             )
             return
 
-        tipo = self.tipo_combo.get()
+        tipo = self.tipos_movimiento.get(self.tipo_combo.get())
         motivo = self.motivo_entry.get().strip() or None
+        fecha_movimiento = self.fecha_entry.get().strip()
 
         try:
             self.productos_controller.registrar_movimiento(
-                id_producto, tipo, cantidad, motivo
+                id_producto, tipo, cantidad, motivo, fecha_movimiento
             )
         except (ValueError, TypeError) as error:
             messagebox.showwarning(
@@ -495,10 +520,10 @@ class MovimientosView(ctk.CTkFrame):
 
         encabezados = [
             "ID", "Tipo", "Cantidad",
-            "Existencia final", "Motivo", "Fecha"
+            "Existencia final", "Motivo", "Fecha de Movimiento", "Fecha de registro"
         ]
 
-        anchos = [45, 150, 100, 130, 250, 220]
+        anchos = [45, 140, 90, 120, 200, 150, 180]
 
         for columna, (encabezado, ancho) in enumerate(
             zip(encabezados, anchos)
@@ -540,7 +565,7 @@ class MovimientosView(ctk.CTkFrame):
             return
 
         for fila, movimiento in enumerate(historial, start=1):
-            id_mov, tipo, cantidad, stock, motivo, fecha = movimiento
+            (id_mov, tipo, cantidad, stock, motivo, fecha_movimiento, fecha_registro) = movimiento
 
             valores = [
                 id_mov,
@@ -548,7 +573,8 @@ class MovimientosView(ctk.CTkFrame):
                 f"{cantidad:g}",
                 f"{stock:g}",
                 motivo or "-",
-                fecha
+                fecha_movimiento,
+                fecha_registro
             ]
 
             for columna, valor in enumerate(valores):

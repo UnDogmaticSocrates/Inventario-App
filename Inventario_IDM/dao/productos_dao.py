@@ -2,6 +2,20 @@ import math
 from base_datos.conection import conectar
 
 
+def validar_precio(precio):
+    if precio is None or str(precio).strip() == "":
+        return None
+
+    try:
+        precio = float(precio)
+    except (TypeError, ValueError):
+        raise ValueError("El precio debe ser numérico.")
+
+    if not math.isfinite(precio) or precio < 0:
+        raise ValueError("El precio debe ser válido y no negativo.")
+
+    return precio
+
 def crear_producto(
     codigo, nombre, precio, unidad_id, ubicacion, categoria_id,
     cantidad_inicial=None,
@@ -18,6 +32,8 @@ def crear_producto(
         raise ValueError(
             "La existencia mínima debe ser válida y no negativa."
         )
+        
+    precio = validar_precio(precio)
 
     if registrar_existencia_inicial:
         if cantidad_inicial is None:
@@ -130,6 +146,8 @@ def actualizar_producto(
         raise ValueError(
             "La existencia mínima debe ser válida y no negativa."
         )
+        
+    precio = validar_precio(precio)
     
     conexion = conectar()
 
@@ -230,8 +248,19 @@ def obtener_productos_desactivados():
     finally:
         conexion.close()
         
-def registrar_movimiento(id_producto, tipo, cantidad, motivo=None):
-    tipos_validos = {"entrada", "salida", "ajuste"}
+def registrar_movimiento(
+    id_producto,
+    tipo,
+    cantidad,
+    motivo=None,
+    fecha_movimiento=None
+):
+    tipos_validos = {
+        "entrada",
+        "salida",
+        "ajuste_positivo",
+        "ajuste_negativo"
+    }
 
     if tipo not in tipos_validos:
         raise ValueError("El tipo de movimiento no es válido.")
@@ -241,16 +270,21 @@ def registrar_movimiento(id_producto, tipo, cantidad, motivo=None):
     except (TypeError, ValueError):
         raise ValueError("La cantidad debe ser numérica.")
 
-    if not math.isfinite(cantidad) or cantidad < 0:
-        raise ValueError("La cantidad debe ser válida y no negativa.")
-
-    if tipo in {"entrada", "salida"} and cantidad <= 0:
+    if not math.isfinite(cantidad) or cantidad <= 0:
         raise ValueError("La cantidad debe ser mayor que cero.")
+
+    from datetime import datetime
+
+    try:
+        fecha_validada = datetime.strptime(
+            fecha_movimiento, "%Y-%m-%d"
+        ).date().isoformat()
+    except (TypeError, ValueError):
+        raise ValueError("La fecha debe tener el formato AAAA-MM-DD.")
 
     conexion = conectar()
 
     try:
-        # Evita que dos operaciones simultáneas lean el mismo stock.
         conexion.execute("BEGIN IMMEDIATE")
 
         cursor = conexion.execute(
@@ -269,19 +303,16 @@ def registrar_movimiento(id_producto, tipo, cantidad, motivo=None):
 
         stock_actual = float(producto[0])
 
-        if tipo == "entrada":
+        if tipo in {"entrada", "ajuste_positivo"}:
             stock_nuevo = stock_actual + cantidad
 
-        elif tipo == "salida":
+        else:
             if cantidad > stock_actual:
                 raise ValueError(
                     f"Existencia insuficiente. Stock actual: {stock_actual:g}."
                 )
-            stock_nuevo = stock_actual - cantidad
 
-        else:  # ajuste: cantidad representa el stock físico contado
-            stock_nuevo = cantidad
-            cantidad = abs(stock_nuevo - stock_actual)
+            stock_nuevo = stock_actual - cantidad
 
         conexion.execute(
             """
@@ -295,11 +326,23 @@ def registrar_movimiento(id_producto, tipo, cantidad, motivo=None):
         conexion.execute(
             """
             INSERT INTO movimientos_inventario (
-                producto_id, tipo, cantidad, stock_resultante, motivo
+                producto_id,
+                tipo,
+                cantidad,
+                stock_resultante,
+                motivo,
+                fecha_movimiento
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
-            (id_producto, tipo, cantidad, stock_nuevo, motivo)
+            (
+                id_producto,
+                tipo,
+                cantidad,
+                stock_nuevo,
+                motivo,
+                fecha_validada
+            )
         )
 
         conexion.commit()
@@ -318,7 +361,14 @@ def obtener_historial_movimientos(id_producto):
     try:
         cursor = conexion.execute(
             """
-            SELECT id, tipo, cantidad, stock_resultante, motivo, fecha
+            SELECT
+                id,
+                tipo,
+                cantidad,
+                stock_resultante,
+                motivo,
+                fecha_movimiento,
+                fecha
             FROM movimientos_inventario
             WHERE producto_id = ?
             ORDER BY id DESC

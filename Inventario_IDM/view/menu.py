@@ -63,7 +63,7 @@ class MenuView(ctk.CTkFrame):
 
         self.crear_seccion("INVENTARIO")
 
-        self.crear_boton("▦", "Productos", "mostrar_productos")
+        self.crear_boton("▦", "Inventario", "mostrar_productos")
         self.crear_boton("♨", "Recetas", None)
         self.crear_boton("⇄", "Movimientos", "mostrar_movimientos")
         self.crear_boton("⚠", "Productos críticos", "mostrar_productos_criticos")
@@ -84,7 +84,7 @@ class MenuView(ctk.CTkFrame):
 
         ctk.CTkLabel(
             pie_sidebar,
-            text="Inventario IDM",
+            text="Inventario Cafeteria Astral", #Cambiar por una ruta de cambio de nombre 
             font=("Arial", 11),
             text_color="#A9A49D"
         ).pack(anchor="w", pady=(0, 10))
@@ -92,7 +92,7 @@ class MenuView(ctk.CTkFrame):
         ctk.CTkButton(
             pie_sidebar,
             text="Cerrar aplicación",
-            height=36,
+            height=40,
             fg_color="#383633",
             hover_color="#514D48",
             text_color="#FFFFFF",

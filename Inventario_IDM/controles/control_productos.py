@@ -56,9 +56,20 @@ class ProductosController:
     def obtener_productos_desactivados(self):
         return dao.productos_dao.obtener_productos_desactivados()
     
-    def registrar_movimiento(self, id_producto, tipo, cantidad, motivo=None):
+    def registrar_movimiento(
+        self,
+        id_producto,
+        tipo,
+        cantidad,
+        motivo=None,
+        fecha_movimiento=None
+    ):
         return dao.productos_dao.registrar_movimiento(
-            id_producto, tipo, cantidad, motivo
+            id_producto,
+            tipo,
+            cantidad,
+            motivo,
+            fecha_movimiento
         )
 
     def obtener_historial_movimientos(self, id_producto):
