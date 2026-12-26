@@ -16,6 +16,7 @@ def conectar():
     ruta_db = obtener_ruta_base_datos()
 
     conexion = sqlite3.connect(str(ruta_db))
+    conexion.row_factory = sqlite3.Row
     conexion.execute("PRAGMA foreign_keys = ON")
 
     return conexion
