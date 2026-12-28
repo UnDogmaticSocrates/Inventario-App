@@ -114,3 +114,26 @@ def activar_unidad(id_unidad):
     conexion.close()
 
     return True
+
+def listar_unidades_conversion():
+
+    conexion = conectar()
+
+    cursor = conexion.cursor()
+
+    cursor.execute("""
+        SELECT
+            id,
+            nombre,
+            magnitud,
+            factor_base
+        FROM unidades
+        WHERE activa = 1
+        ORDER BY id
+    """)
+
+    unidades = cursor.fetchall()
+
+    conexion.close()
+
+    return unidades

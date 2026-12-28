@@ -1,4 +1,3 @@
-
 import customtkinter as ctk
 from tkinter import messagebox
 
@@ -64,7 +63,7 @@ class MenuView(ctk.CTkFrame):
         self.crear_seccion("INVENTARIO")
 
         self.crear_boton("▦", "Inventario", "mostrar_productos")
-        self.crear_boton("♨", "Recetas", None)
+        self.crear_boton("♨", "Recetas", "mostrar_recetas")
         self.crear_boton("⇄", "Movimientos", "mostrar_movimientos")
         self.crear_boton("⚠", "Productos críticos", "mostrar_productos_criticos")
         self.crear_boton("▧", "Categorías", "mostrar_categorias")

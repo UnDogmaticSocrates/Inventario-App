@@ -1,4 +1,3 @@
-
 from view.productos.movimientos import MovimientosView
 from view.menu import MenuView
 from view.productos.catalogo import CatalogoProductosView
@@ -14,6 +13,9 @@ from controles.control_categorias import CategoriasController
 from controles.control_productos_criticos import ProductosCriticosController
 from view.productos.criticos import ProductosCriticosView
 
+from controles.control_recetas import RecetasController
+from view.recetas.catalogo import CatalogoRecetasView
+
 import customtkinter as ctk
 
 
@@ -28,6 +30,7 @@ class NavegacionController:
         self.unidades_controller = UnidadesController()
         self.categorias_controller = CategoriasController()
         self.productos_criticos_controller = ProductosCriticosController()
+        self.recetas_controller = RecetasController()
 
         # Crear estructura principal una sola vez
         self.menu_view = MenuView(self.root, self)
@@ -188,6 +191,18 @@ class NavegacionController:
         vista = CategoriasView(
             self.contenedor_vistas,
             self.categorias_controller,
+            self
+        )
+
+        self.mostrar_vista(vista)
+
+# ------------- MODULO DE RECETAS ------------ 
+    def mostrar_recetas(self):
+        self.preparar_vista("Recetas", "Recetas")
+
+        vista = CatalogoRecetasView(
+            self.contenedor_vistas,
+            self.recetas_controller,
             self
         )
 

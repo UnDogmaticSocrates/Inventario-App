@@ -473,10 +473,19 @@ def listar_recetas(busqueda=None, categoria_id=None, activo=1):
             r.categoria_id,
             cr.nombre AS categoria,
             r.activo,
-            r.fecha_creacion
+            r.fecha_creacion,
+
+            (
+                SELECT COUNT(*)
+                FROM recetas_presentaciones rp
+                WHERE rp.receta_id = r.id
+            ) AS total_presentaciones
+
         FROM recetas r
+
         LEFT JOIN categorias_recetas cr
             ON cr.id = r.categoria_id
+
         WHERE 1 = 1
     """
 
